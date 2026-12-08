@@ -4788,6 +4788,7 @@
     .line 4
     .line 5
     invoke-static {p1, v0, p2}, Lc/a;->B(ILjava/lang/String;Ljava/lang/String;)V
+    invoke-static {p1}, Lcom/sec/android/app/camera/logging/CrashDiagnostics;->recordCaptureError(I)V
 
     .line 6
     .line 7
@@ -5806,7 +5807,10 @@
 .end method
 
 .method public onTakePictureSequenceError()V
-    .locals 0
+    .locals 1
+
+    const-string v0, "Still capture sequence error or callback timeout"
+    invoke-static {v0}, Lcom/sec/android/app/camera/logging/CrashDiagnostics;->recordEvent(Ljava/lang/String;)V
 
     .line 1
     iget-object p0, p0, Lcom/sec/android/app/camera/engine/capture/SingleCaptureController;->mEngine:Lcom/sec/android/app/camera/engine/interfaces/InternalEngine;
