@@ -89,6 +89,42 @@
     return-void
 .end method
 
+.method public static recordCaptureError(I)V
+    .locals 2
+
+    sget-object v0, Lcom/sec/android/app/camera/logging/CrashDiagnostics;->sContext:Landroid/content/Context;
+    if-eqz v0, :capture_error_done
+    new-instance v1, Ljava/lang/StringBuilder;
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v0, "PHOTO / STILL CAPTURE ERROR callback code="
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v1, p0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v1
+    sget-object v0, Lcom/sec/android/app/camera/logging/CrashDiagnostics;->sContext:Landroid/content/Context;
+    invoke-static {v0, v1}, Lcom/sec/android/app/camera/logging/CrashDiagnostics;->append(Landroid/content/Context;Ljava/lang/String;)V
+    :capture_error_done
+    return-void
+.end method
+
+.method public static recordEvent(Ljava/lang/String;)V
+    .locals 2
+
+    sget-object v0, Lcom/sec/android/app/camera/logging/CrashDiagnostics;->sContext:Landroid/content/Context;
+    if-eqz v0, :event_done
+    new-instance v1, Ljava/lang/StringBuilder;
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v0, "CAMERA EVENT: "
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v1, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v1
+    sget-object v0, Lcom/sec/android/app/camera/logging/CrashDiagnostics;->sContext:Landroid/content/Context;
+    invoke-static {v0, v1}, Lcom/sec/android/app/camera/logging/CrashDiagnostics;->append(Landroid/content/Context;Ljava/lang/String;)V
+    :event_done
+    return-void
+.end method
+
 .method public static recordThrowable(Landroid/content/Context;Ljava/lang/String;Ljava/lang/Throwable;)V
     .locals 3
 
