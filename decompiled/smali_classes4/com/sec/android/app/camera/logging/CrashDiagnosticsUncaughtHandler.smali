@@ -2,8 +2,7 @@
 .super Ljava/lang/Object;
 .implements Ljava/lang/Thread$UncaughtExceptionHandler;
 
-.field private final previous:L
-    java/lang/Thread$UncaughtExceptionHandler;
+.field private final previous:Ljava/lang/Thread$UncaughtExceptionHandler;
 
 .method public constructor <init>(Ljava/lang/Thread$UncaughtExceptionHandler;)V
     .locals 0
