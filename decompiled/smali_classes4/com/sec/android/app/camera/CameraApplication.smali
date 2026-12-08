@@ -64,57 +64,35 @@
 .method private synthetic lambda$initializeDefaultMaker$0()V
     .locals 4
 
-    .line 1
     const/4 v0, 0x1
-
-    .line 2
     const-string v1, "Launch - PreloadingDefaultMaker"
-
-    .line 3
-    .line 4
     invoke-static {v1, v0}, Lcom/sec/android/app/camera/util/PerformanceLog;->log(Ljava/lang/String;Z)V
 
-    .line 5
-    .line 6
-    .line 7
+    :try_start_preload
     sget-object v0, Lcom/samsung/android/camera/core2/maker/MakerFactory;->MAKER_AUTO_BEAUTY_PHOTO:Ljava/lang/Class;
-
-    .line 8
-    .line 9
     new-instance v2, Lcom/samsung/android/camera/core2/maker/MakerFactory$Configuration;
-
-    .line 10
-    .line 11
     invoke-virtual {p0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
-
-    .line 12
-    .line 13
-    .line 14
     move-result-object p0
-
-    .line 15
     const/4 v3, 0x0
-
-    .line 16
     invoke-direct {v2, p0, v3, v3}, Lcom/samsung/android/camera/core2/maker/MakerFactory$Configuration;-><init>(Landroid/content/Context;Landroid/os/Handler;Lcom/samsung/android/camera/core2/CamCapability;)V
-
-    .line 17
-    .line 18
-    .line 19
     invoke-static {v0, v2}, Lcom/samsung/android/camera/core2/maker/MakerFactory;->create(Ljava/lang/Class;Lcom/samsung/android/camera/core2/maker/MakerFactory$Configuration;)Lcom/samsung/android/camera/core2/MakerInterface;
+    :try_end_preload
+    goto :preload_done
 
-    .line 20
-    .line 21
-    .line 22
+    :catch_preload
+    move-exception v0
+    const-string v2, "CameraApplication"
+    const-string v3, "Optional maker preload failed; continuing with lazy camera initialization"
+    invoke-static {v2, v3, v0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
+    const-string v2, "Default maker preload"
+    invoke-static {p0, v2, v0}, Lcom/sec/android/app/camera/logging/CrashDiagnostics;->recordThrowable(Landroid/content/Context;Ljava/lang/String;Ljava/lang/Throwable;)V
+
+    :preload_done
     const/4 p0, 0x0
-
-    .line 23
     invoke-static {v1, p0}, Lcom/sec/android/app/camera/util/PerformanceLog;->log(Ljava/lang/String;Z)V
-
-    .line 24
-    .line 25
-    .line 26
     return-void
+
+    .catch Ljava/lang/Throwable; {:try_start_preload .. :try_end_preload} :catch_preload
 .end method
 
 
@@ -192,6 +170,8 @@
 
 .method public onCreate()V
     .locals 4
+    invoke-static {p0}, Lcom/sec/android/app/camera/logging/CrashDiagnostics;->install(Landroid/content/Context;)V
+
 
     .line 1
     const/4 v0, 0x1

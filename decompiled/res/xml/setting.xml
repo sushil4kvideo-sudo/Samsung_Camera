@@ -56,6 +56,7 @@
         <com.sec.android.app.camera.setting.SettingPreference android:id="@id/how_to_use" android:title="@string/Title_how_to_use" android:key="@string/key_how_to_use" android:dependency="@string/dep_etc" />
         <com.sec.android.app.camera.setting.SettingPreference android:id="@id/about_camera" android:title="@string/Title_About_Camera" android:key="@string/key_about_camera" android:dependency="@string/dep_etc" />
         <com.sec.android.app.camera.setting.SettingPreference android:id="@id/contact_us" android:title="@string/Title_Contact_us" android:key="@string/key_contact_us" android:dependency="@string/dep_etc" />
+        <Preference android:persistent="false" android:title="Camera diagnostics" android:summary="View, copy or save crash and camera error logs" android:key="open_diagnostics" />
     </PreferenceCategory>
     <PreferenceCategory>
         <com.sec.android.app.camera.setting.EmptyPreference app:emptyHeight="@dimen/navigation_bar_height_in_android_fw" />

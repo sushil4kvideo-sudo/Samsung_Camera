@@ -106,3 +106,9 @@ Normally locked tightly to Samsung sensor IDs, Exynos/Galaxy camera extensions, 
    python scripts/build_and_install.py --install
    ```
    Requires `apktool`, Android SDK `build-tools` (`zipalign`, `apksigner`), and `adb` on `PATH` (never commit custom keystores or `.env` secrets).
+
+## On-device camera diagnostics
+
+Open **Camera Settings → Camera diagnostics** to view locally saved app crash reports and Camera HAL error callbacks. The screen provides **Copy logs**, **Save / Export .txt**, and **Refresh** actions. Logs include the phone model, Android version, camera error codes, and Java stack traces. They remain in the app's private storage and are not uploaded automatically.
+
+On non-Samsung phones, optional Samsung maker warm-up is now guarded: a failure is recorded and camera initialization can continue lazily rather than failing solely because the optional preload is unsupported.

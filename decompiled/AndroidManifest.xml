@@ -367,6 +367,7 @@
         <activity android:configChanges="mcc|mnc|keyboardHidden|orientation|uiMode|screenSize" android:exported="false" android:finishOnTaskLaunch="true" android:label="" android:name="com.sec.android.app.camera.setting.LogActivity" android:parentActivityName="com.sec.android.app.camera.setting.SubCameraSettingActivity" android:screenOrientation="sensor" android:showWhenLocked="true" android:theme="@style/AppCompat.ListTheme">
             <meta-data android:name="com.samsung.keyguard.SHOW_WHEN_LOCKED_SHORTCUT" android:value="true"/>
         </activity>
+        <activity android:configChanges="keyboardHidden|orientation|uiMode|screenSize" android:exported="false" android:label="Camera diagnostics" android:name="com.sec.android.app.camera.setting.CrashDiagnosticsActivity" android:parentActivityName="com.sec.android.app.camera.setting.CameraSettingActivity" android:screenOrientation="sensor" android:theme="@style/AppCompat.ListTheme" />
         <activity android:configChanges="mcc|mnc|keyboardHidden|orientation|uiMode|screenSize" android:exported="false" android:finishOnTaskLaunch="true" android:label="" android:name="com.sec.android.app.camera.setting.DocumentActivity" android:parentActivityName="com.sec.android.app.camera.setting.SubCameraSettingActivity" android:screenOrientation="sensor" android:showWhenLocked="true" android:theme="@style/AppCompat.ListTheme">
             <meta-data android:name="com.samsung.keyguard.SHOW_WHEN_LOCKED_SHORTCUT" android:value="true"/>
         </activity>

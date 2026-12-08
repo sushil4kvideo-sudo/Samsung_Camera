@@ -88,6 +88,11 @@
     .line 24
     invoke-static {v1, v0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
 
+    iget-object v2, p0, Lcom/sec/android/app/camera/CameraErrorEventHandler;->mCameraContext:Lcom/sec/android/app/camera/Camera;
+    invoke-virtual {v2}, Lcom/sec/android/app/camera/Camera;->getApplicationContext()Landroid/content/Context;
+    move-result-object v2
+    invoke-static {v2, p1}, Lcom/sec/android/app/camera/logging/CrashDiagnostics;->recordCameraError(Landroid/content/Context;I)V
+
     .line 25
     .line 26
     .line 27

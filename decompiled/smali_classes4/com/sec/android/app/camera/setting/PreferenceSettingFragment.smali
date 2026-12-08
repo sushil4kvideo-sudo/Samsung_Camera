@@ -525,6 +525,21 @@
     .line 4
     move-result-object p1
 
+    const-string v0, "open_diagnostics"
+    invoke-virtual {v0, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v0
+    if-eqz v0, :cond_continue_original
+
+    new-instance v0, Landroid/content/Intent;
+    invoke-virtual {p0}, Landroidx/fragment/app/Fragment;->requireContext()Landroid/content/Context;
+    move-result-object v1
+    const-class v2, Lcom/sec/android/app/camera/setting/CrashDiagnosticsActivity;
+    invoke-direct {v0, v1, v2}, Landroid/content/Intent;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
+    invoke-virtual {p0, v0}, Landroidx/fragment/app/Fragment;->startActivity(Landroid/content/Intent;)V
+    const/4 p0, 0x1
+    return p0
+
+    :cond_continue_original
     .line 5
     if-eqz p1, :cond_0
 
