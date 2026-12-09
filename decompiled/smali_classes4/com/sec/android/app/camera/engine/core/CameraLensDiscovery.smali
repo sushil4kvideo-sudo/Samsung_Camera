@@ -274,7 +274,7 @@
     invoke-virtual {v4, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
 
     sget-object v8, Landroid/hardware/camera2/CameraCharacteristics;->LENS_FACING:Landroid/hardware/camera2/CameraCharacteristics$Key;
-    invoke-virtual {v7, v8}, Landroid/hardware/camera2/CameraCharacteristics;->get(Ljava/lang/Object)Ljava/lang/Object;
+    invoke-virtual {v7, v8}, Landroid/hardware/camera2/CameraCharacteristics;->get(Landroid/hardware/camera2/CameraCharacteristics$Key;)Ljava/lang/Object;
     move-result-object v8
     if-eqz v8, :report_hidden_focal
     check-cast v8, Ljava/lang/Integer;
