@@ -93,7 +93,7 @@
     move-result v10
     const/4 v11, 0x0
     cmpg-float v11, v10, v11
-    if-lez v11, :cache_not_found
+    if-lez v11, :cache_logical_parent
 
     const v12, 0x3f59999a    # 0.85f
     mul-float/2addr v12, v10
@@ -333,7 +333,11 @@
     move-result v0
     return v0
     :try_end_parent_parse
-    .catch Ljava/lang/NumberFormatException; {:try_start_parent_parse .. :try_end_parent_parse} :logical_parent_next
+    .catch Ljava/lang/NumberFormatException; {:try_start_parent_parse .. :try_end_parent_parse} :catch_parent_parse
+
+    :catch_parent_parse
+    move-exception v5
+    goto :logical_parent_next
 
     :logical_parent_next
     add-int/lit8 v0, v0, 0x1
