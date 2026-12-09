@@ -1285,50 +1285,31 @@
 .end method
 
 .method public static isSeamlessZoomSupported(Lcom/sec/android/app/camera/interfaces/CameraId;)Z
-    .locals 1
+    .locals 2
 
-    .line 1
+    # Do not advertise Samsung seamless-zoom camera routing on other OEMs.
+    sget-object v0, Landroid/os/Build;->MANUFACTURER:Ljava/lang/String;
+    if-eqz v0, :not_supported
+    const-string v1, "samsung"
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
+    move-result v0
+    if-eqz v0, :not_supported
+
     invoke-virtual {p0}, Ljava/lang/Enum;->ordinal()I
-
-    .line 2
-    .line 3
-    .line 4
     move-result p0
-
-    .line 5
     const/4 v0, 0x2
-
-    .line 6
-    if-eq p0, v0, :cond_0
-
-    .line 7
-    .line 8
+    if-eq p0, v0, :supported
     const/16 v0, 0xb
-
-    .line 9
-    .line 10
-    if-eq p0, v0, :cond_0
-
-    .line 11
-    .line 12
+    if-eq p0, v0, :supported
     const/16 v0, 0xc
+    if-eq p0, v0, :supported
 
-    .line 13
-    .line 14
-    if-eq p0, v0, :cond_0
-
-    .line 15
-    .line 16
+    :not_supported
     const/4 p0, 0x0
-
-    .line 17
     return p0
 
-    .line 18
-    :cond_0
+    :supported
     const/4 p0, 0x1
-
-    .line 19
     return p0
 .end method
 

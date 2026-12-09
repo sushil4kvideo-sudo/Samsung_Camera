@@ -1417,65 +1417,73 @@
 .end method
 
 .method public static getCameraId(Lcom/sec/android/app/camera/interfaces/CommandId;IIZ)Lcom/sec/android/app/camera/interfaces/CameraId;
-    .locals 0
+    .locals 2
 
-    .line 1
-    if-eqz p1, :cond_1
+    # Capture the active shooting mode before opening the camera.
+    invoke-virtual {p0}, Ljava/lang/Enum;->name()Ljava/lang/String;
+    move-result-object v0
+    invoke-static {v0}, Lcom/sec/android/app/camera/logging/CrashDiagnostics;->setCurrentMode(Ljava/lang/String;)V
 
-    .line 2
-    .line 3
+    # Keep the original front-camera mapping.
+    if-eqz p1, :check_non_samsung_back
     const/4 p2, 0x1
-
-    .line 4
-    if-ne p1, p2, :cond_0
-
-    .line 5
-    .line 6
+    if-ne p1, p2, :invalid_facing
     invoke-static {p0}, Lcom/sec/android/app/camera/util/CameraShootingMode;->getFrontCameraId(Lcom/sec/android/app/camera/interfaces/CommandId;)Lcom/sec/android/app/camera/interfaces/CameraId;
-
-    .line 7
-    .line 8
-    .line 9
     move-result-object p0
-
-    .line 10
     return-object p0
 
-    .line 11
-    :cond_0
+    :invalid_facing
     new-instance p0, Ljava/lang/IllegalArgumentException;
-
-    .line 12
-    .line 13
     const-string p2, "Not supported camera facing : "
-
-    .line 14
-    .line 15
     invoke-static {p1, p2}, LI1/b;->i(ILjava/lang/String;)Ljava/lang/String;
-
-    .line 16
-    .line 17
-    .line 18
     move-result-object p1
-
-    .line 19
     invoke-direct {p0, p1}, Ljava/lang/IllegalArgumentException;-><init>(Ljava/lang/String;)V
-
-    .line 20
-    .line 21
-    .line 22
     throw p0
 
-    .line 23
-    :cond_1
+    # Samsung's Camera app requests a proprietary seamless-zoom route for
+    # Portrait and Pro modes. On non-Samsung HALs this route is not portable.
+    # Use the normal rear camera for these modes instead.
+    :check_non_samsung_back
+    sget-object v0, Landroid/os/Build;->MANUFACTURER:Ljava/lang/String;
+    if-eqz v0, :fallback_for_mode
+    const-string v1, "samsung"
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
+    move-result v0
+    if-nez v0, :normal_back
+
+    :fallback_for_mode
+    sget-object v0, Lcom/sec/android/app/camera/interfaces/CommandId;->SHOOTING_MODE_PORTRAIT:Lcom/sec/android/app/camera/interfaces/CommandId;
+    if-ne p0, v0, :check_single_bokeh
+    goto :use_primary_rear
+
+    :check_single_bokeh
+    sget-object v0, Lcom/sec/android/app/camera/interfaces/CommandId;->SHOOTING_MODE_SINGLE_BOKEH_PORTRAIT:Lcom/sec/android/app/camera/interfaces/CommandId;
+    if-ne p0, v0, :check_pro
+    goto :use_primary_rear
+
+    :check_pro
+    sget-object v0, Lcom/sec/android/app/camera/interfaces/CommandId;->SHOOTING_MODE_PRO:Lcom/sec/android/app/camera/interfaces/CommandId;
+    if-ne p0, v0, :check_pro_video
+    goto :use_primary_rear
+
+    :check_pro_video
+    sget-object v0, Lcom/sec/android/app/camera/interfaces/CommandId;->SHOOTING_MODE_PRO_VIDEO:Lcom/sec/android/app/camera/interfaces/CommandId;
+    if-ne p0, v0, :check_portrait_video
+    goto :use_primary_rear
+
+    :check_portrait_video
+    sget-object v0, Lcom/sec/android/app/camera/interfaces/CommandId;->SHOOTING_MODE_PORTRAIT_VIDEO:Lcom/sec/android/app/camera/interfaces/CommandId;
+    if-ne p0, v0, :normal_back
+
+    :use_primary_rear
+    const-string v0, "Non-Samsung compatibility fallback: primary rear camera"
+    invoke-static {v0}, Lcom/sec/android/app/camera/logging/CrashDiagnostics;->recordEvent(Ljava/lang/String;)V
+    sget-object p0, Lcom/sec/android/app/camera/interfaces/CameraId;->BACK:Lcom/sec/android/app/camera/interfaces/CameraId;
+    return-object p0
+
+    :normal_back
     invoke-static {p0, p2, p3}, Lcom/sec/android/app/camera/util/CameraShootingMode;->getBackCameraId(Lcom/sec/android/app/camera/interfaces/CommandId;IZ)Lcom/sec/android/app/camera/interfaces/CameraId;
-
-    .line 24
-    .line 25
-    .line 26
     move-result-object p0
-
-    .line 27
     return-object p0
 .end method
 
