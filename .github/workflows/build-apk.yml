@@ -1,95 +1,33 @@
-name: Build Samsung Camera APK
+name: Build Simple Camera APK
 
 on:
   push:
-    branches:
-      - main
-    paths:
-      - "decompiled/**"
-      - "scripts/**"
-      - ".github/workflows/build-apk.yml"
-      - "README.md"
+    branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: samsung-camera-apk-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   build:
-    name: Rebuild and sign APK
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
-
+    runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Set up Java
-        uses: actions/setup-java@v6
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "21"
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
         with:
-          packages: platform-tools
-
-      - name: Install Android Build Tools
-        run: |
-          yes | sdkmanager --licenses >/dev/null
-          sdkmanager "build-tools;36.0.0"
-
-      - name: Install matching Apktool 3.0.3
-        shell: bash
-        run: |
-          set -euo pipefail
-          APKTOOL_JAR="$RUNNER_TEMP/apktool_3.0.3.jar"
-          curl --fail --location --retry 3 --retry-delay 2 \
-            "https://github.com/iBotPeaches/Apktool/releases/download/v3.0.3/apktool_3.0.3.jar" \
-            --output "$APKTOOL_JAR"
-          echo "dbf930b076c6b9be08d57c449cacefc3bdd6b71ebd59b3066fc0e1f5b14f9423  $APKTOOL_JAR" | sha256sum --check
-          cat > "$RUNNER_TEMP/apktool" <<'EOF'
-          #!/usr/bin/env bash
-          exec java -jar "$RUNNER_TEMP/apktool_3.0.3.jar" "$@"
-          EOF
-          chmod +x "$RUNNER_TEMP/apktool"
-          echo "APKTOOL_BIN=$RUNNER_TEMP/apktool" >> "$GITHUB_ENV"
-
-      - name: Create temporary debug signing key
-        run: |
-          mkdir -p "$HOME/.android"
-          if [ ! -f "$HOME/.android/debug.keystore" ]; then
-            keytool -genkeypair -v \
-              -keystore "$HOME/.android/debug.keystore" \
-              -storepass android \
-              -alias androiddebugkey \
-              -keypass android \
-              -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname "CN=Android Debug,O=Android,C=US"
-          fi
-
-      - name: Build, align and sign APK
-        run: python3 -u scripts/build_and_install.py
-
-      - name: Verify signed APK
-        shell: bash
-        run: |
-          set -euo pipefail
-          APK="SamsungCameraS24_signed.apk"
-          test -s "$APK"
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
-          sha256sum "$APK"
-          du -h "$APK"
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v6
+          gradle-version: '9.6.0'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android platform
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+      - name: Build debug APK
+        run: gradle --no-daemon :app:assembleDebug
+      - uses: actions/upload-artifact@v4
         with:
-          name: Samsung-Camera-APK
-          path: SamsungCameraS24_signed.apk
+          name: simple-camera-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          retention-days: 14

@@ -1,14 +1,10 @@
-# Build intermediates & caches
-decompiled/build/
-decompiled/dist/
-*_unsigned.apk
-*_aligned.apk
-*.idsig
-*.log
-__pycache__/
-*.py[cod]
-
-# Secrets, credentials & signing keys
+.gradle/
+.idea/
+local.properties
+**/build/
+*.iml
+*.apk
+*.aab
 .env
 .env.*
 *.keystore
@@ -18,4 +14,3 @@ __pycache__/
 *.key
 credentials.json
 google-services.json
-local.properties
