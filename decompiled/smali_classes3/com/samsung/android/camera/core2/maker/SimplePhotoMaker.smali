@@ -115,7 +115,7 @@
 .end method
 
 .method public prepareFirstPicStreamConfig(Lcom/samsung/android/camera/core2/CamCapability;Lcom/samsung/android/camera/core2/container/DeviceConfiguration;)V
-    .locals 3
+    .locals 4
 
     # Basic Photo mode uses one JPEG still output. Do not add the extra
     # FIRST_UN_COMP YUV output: many non-Samsung HALs reject the combined
