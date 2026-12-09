@@ -214,8 +214,9 @@
     # Unknown resolution IDs are not present in Samsung's bitrate table.
     # Derive a conservative bitrate from pixel count instead of failing profile creation.
     const-wide/16 v1, 0x0
-    cmp-long v3, p1, v1
-    if-nez v3, :profile_fallback_bitrate_ready
+    # Keep v3 as a wide register across the fallback merge; v5 holds the compare result.
+    cmp-long v5, p1, v1
+    if-nez v5, :profile_fallback_bitrate_ready
 
     invoke-virtual {v0}, Lcom/sec/android/app/camera/interfaces/Resolution;->getWidth()I
     move-result v1
