@@ -1175,6 +1175,7 @@
     .line 20
     .line 21
     invoke-static {v0, p1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+    invoke-static {p1}, Lcom/sec/android/app/camera/logging/CrashDiagnostics;->recordEvent(Ljava/lang/String;)V
 
     .line 22
     .line 23
@@ -1262,6 +1263,7 @@
     .line 28
     .line 29
     invoke-static {v0, p1}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
+    invoke-static {p1}, Lcom/sec/android/app/camera/logging/CrashDiagnostics;->recordEvent(Ljava/lang/String;)V
 
     .line 30
     .line 31
@@ -1657,16 +1659,17 @@
     .line 105
     .line 106
     .line 107
-    const-string v2, "openCamera failed : "
+    const-string v2, "openCamera failed : deviceId="
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v1, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 108
-    .line 109
+    const-string v2, ", exception="
     invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     .line 110
     .line 111
     .line 112
-    invoke-virtual {p1}, Ljava/lang/Throwable;->getMessage()Ljava/lang/String;
+    invoke-virtual {p1}, Ljava/lang/Throwable;->toString()Ljava/lang/String;
 
     .line 113
     .line 114
@@ -1688,6 +1691,7 @@
 
     .line 123
     invoke-static {v0, v1}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
+    invoke-static {v1}, Lcom/sec/android/app/camera/logging/CrashDiagnostics;->recordEvent(Ljava/lang/String;)V
 
     .line 124
     .line 125
