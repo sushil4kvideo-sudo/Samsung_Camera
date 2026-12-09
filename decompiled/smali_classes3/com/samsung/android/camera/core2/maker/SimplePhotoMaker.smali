@@ -203,23 +203,13 @@
 .end method
 
 .method public setMainPreviewCallback(Lcom/samsung/android/camera/core2/callback/PreviewCallback;Landroid/os/Handler;)I
-    .locals 0
+    .locals 1
 
-    .line 1
-    new-instance p0, Ljava/lang/UnsupportedOperationException;
+    # SimplePhotoMaker uses the main preview Surface directly. It has no
+    # additional preview callback stream, so accept registration as a no-op.
+    const/4 v0, 0x0
 
-    .line 2
-    .line 3
-    const-string p1, "SimplePhotoMaker does not support setMainPreviewCallback"
-
-    .line 4
-    .line 5
-    invoke-direct {p0, p1}, Ljava/lang/UnsupportedOperationException;-><init>(Ljava/lang/String;)V
-
-    .line 6
-    .line 7
-    .line 8
-    throw p0
+    return v0
 .end method
 
 .method public bridge synthetic setMultiExposurePictureCallback(Lcom/samsung/android/camera/core2/callback/MultiExposurePictureCallback;Landroid/os/Handler;)V
