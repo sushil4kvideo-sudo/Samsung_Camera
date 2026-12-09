@@ -109,6 +109,6 @@ Normally locked tightly to Samsung sensor IDs, Exynos/Galaxy camera extensions, 
 
 ## On-device camera diagnostics
 
-Open **Camera Settings → Camera diagnostics** to view locally saved app crash reports and Camera HAL error callbacks. The screen provides **Copy logs**, **Save / Export .txt**, and **Refresh** actions. Logs include the phone model, Android version, camera error codes, and Java stack traces. They remain in the app's private storage and are not uploaded automatically.
+Open **Camera Settings → Camera diagnostics** to view locally saved app crash reports and Camera HAL error callbacks. The screen provides **Copy logs**, **Save / Export .txt**, and **Refresh** actions. Fatal Java crashes automatically open this screen in a dedicated process, so the report stays available after the camera process exits. Logs include the phone/build fingerprint, Android/API level, ABI, PID, uptime, active shooting mode, timestamped mode events, Camera HAL error codes, and full Java stack traces. They remain in the app's private storage and are not uploaded automatically. Native process aborts and vendor HAL process deaths cannot be intercepted by a Java uncaught-exception handler; their callback/error information is retained when Android delivers it.
 
 On non-Samsung phones, optional Samsung maker warm-up is now guarded: a failure is recorded and camera initialization can continue lazily rather than failing solely because the optional preload is unsupported.

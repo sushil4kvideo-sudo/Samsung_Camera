@@ -7128,6 +7128,8 @@
 
 .method public startPresenter()V
     .locals 3
+    const-string v0, "PRO"
+    invoke-static {v0}, Lcom/sec/android/app/camera/logging/CrashDiagnostics;->setCurrentMode(Ljava/lang/String;)V
 
     .line 1
     sget-object v0, LO1/d;->SUPPORT_HISTOGRAM:LO1/d;
@@ -7293,6 +7295,8 @@
 
 .method public stopPresenter()V
     .locals 3
+    const-string v0, "MODE_EXIT: PRO"
+    invoke-static {v0}, Lcom/sec/android/app/camera/logging/CrashDiagnostics;->recordEvent(Ljava/lang/String;)V
 
     .line 1
     iget-object v0, p0, Lcom/sec/android/app/camera/shootingmode/pro/ProBasePresenter;->mProSliderContainerPresenter:Lcom/sec/android/app/camera/shootingmode/pro/proslidercontainer/ProSliderContainerContract$Presenter;

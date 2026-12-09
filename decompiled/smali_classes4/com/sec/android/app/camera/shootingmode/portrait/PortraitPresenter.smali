@@ -7558,6 +7558,8 @@
 
 .method public onActivate()V
     .locals 5
+    const-string v0, "PORTRAIT"
+    invoke-static {v0}, Lcom/sec/android/app/camera/logging/CrashDiagnostics;->setCurrentMode(Ljava/lang/String;)V
 
     .line 1
     sget-object v0, Lcom/sec/android/app/camera/util/BokehUtil$BokehCallbackState;->NONE:Lcom/sec/android/app/camera/util/BokehUtil$BokehCallbackState;
@@ -9946,6 +9948,8 @@
 
 .method public onInactivate()V
     .locals 4
+    const-string v0, "MODE_EXIT: PORTRAIT"
+    invoke-static {v0}, Lcom/sec/android/app/camera/logging/CrashDiagnostics;->recordEvent(Ljava/lang/String;)V
 
     .line 1
     invoke-super {p0}, Lcom/sec/android/app/camera/shootingmode/abstraction/AbstractShootingModePresenter;->onInactivate()V

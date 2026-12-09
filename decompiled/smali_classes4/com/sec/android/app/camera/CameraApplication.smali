@@ -172,6 +172,19 @@
     .locals 4
     invoke-static {p0}, Lcom/sec/android/app/camera/logging/CrashDiagnostics;->install(Landroid/content/Context;)V
 
+    # The diagnostics activity runs in an isolated process so it survives a camera-process crash.
+    # Keep this process lightweight: do not initialize camera engines or Samsung feature services.
+    invoke-static {}, Landroid/app/Application;->getProcessName()Ljava/lang/String;
+    move-result-object v0
+    if-eqz v0, :normal_camera_process
+    const-string v1, ":crash_diagnostics"
+    invoke-virtual {v0, v1}, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
+    move-result v0
+    if-eqz v0, :normal_camera_process
+    invoke-super {p0}, Ldagger/android/b;->onCreate()V
+    return-void
+    :normal_camera_process
+
 
     .line 1
     const/4 v0, 0x1

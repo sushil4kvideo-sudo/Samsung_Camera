@@ -16,6 +16,7 @@
 
     :try_start_crash
     invoke-static {p1, p2}, Lcom/sec/android/app/camera/logging/CrashDiagnostics;->recordCrash(Ljava/lang/Thread;Ljava/lang/Throwable;)V
+    invoke-static {}, Lcom/sec/android/app/camera/logging/CrashDiagnostics;->launchCrashScreen()V
     :try_end_crash
     goto :delegate_previous
 
