@@ -2276,22 +2276,54 @@
     return-object v0
 .end method
 .method public getAvailableJpegPictureSizesForPhoto()Ljava/util/List;
-    .locals 2
+    .locals 5
 
     iget-object v0, p0, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;->mCamCapability:Lcom/samsung/android/camera/core2/CamCapability;
     invoke-static {v0}, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;->getStandardJpegPictureSizes(Lcom/samsung/android/camera/core2/CamCapability;)Ljava/util/List;
     move-result-object v1
-    if-eqz v1, :photo_jpeg_legacy_fallback
-    invoke-interface {v1}, Ljava/util/List;->isEmpty()Z
-    move-result v0
-    if-nez v0, :photo_jpeg_legacy_fallback
-    return-object v1
 
-    :photo_jpeg_legacy_fallback
-    const/4 v0, 0x0
-    invoke-virtual {p0, v0}, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;->getAvailableJpegPictureSizes(Z)Ljava/util/List;
+    const/4 v2, 0x0
+    invoke-virtual {p0, v2}, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;->getAvailableJpegPictureSizes(Z)Ljava/util/List;
+    move-result-object v2
+
+    new-instance v3, Ljava/util/ArrayList;
+    invoke-direct {v3}, Ljava/util/ArrayList;-><init>()V
+
+    if-eqz v1, :photo_vendor_jpeg_merge
+    invoke-interface {v1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+    move-result-object v4
+
+    :photo_standard_jpeg_merge_loop
+    invoke-interface {v4}, Ljava/util/Iterator;->hasNext()Z
+    move-result v0
+    if-eqz v0, :photo_vendor_jpeg_merge
+    invoke-interface {v4}, Ljava/util/Iterator;->next()Ljava/lang/Object;
     move-result-object v0
-    return-object v0
+    invoke-virtual {v3, v0}, Ljava/util/ArrayList;->contains(Ljava/lang/Object;)Z
+    move-result v1
+    if-nez v1, :photo_standard_jpeg_merge_loop
+    invoke-virtual {v3, v0}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    goto :photo_standard_jpeg_merge_loop
+
+    :photo_vendor_jpeg_merge
+    if-eqz v2, :photo_jpeg_merge_done
+    invoke-interface {v2}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+    move-result-object v4
+
+    :photo_vendor_jpeg_merge_loop
+    invoke-interface {v4}, Ljava/util/Iterator;->hasNext()Z
+    move-result v0
+    if-eqz v0, :photo_jpeg_merge_done
+    invoke-interface {v4}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+    move-result-object v0
+    invoke-virtual {v3, v0}, Ljava/util/ArrayList;->contains(Ljava/lang/Object;)Z
+    move-result v1
+    if-nez v1, :photo_vendor_jpeg_merge_loop
+    invoke-virtual {v3, v0}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    goto :photo_vendor_jpeg_merge_loop
+
+    :photo_jpeg_merge_done
+    return-object v3
 .end method
 .method public getAvailableDualBokehFpsRange()Landroid/util/Range;
     .locals 2
