@@ -3272,8 +3272,10 @@
     invoke-interface {v10}, Lcom/sec/android/app/camera/interfaces/CameraSettings;->getCameraFacing()I
     move-result v10
     const/4 v11, 0x1
-    if-ne v10, v11, :back_photo_menu_filter_ready
+    if-ne v10, v11, :not_rear_photo_facing
     goto :back_photo_menu_filter_ready
+    :not_rear_photo_facing
+    const/4 v9, 0x0
 
     :back_photo_menu_filter_ready
     const/4 v2, 0x0
