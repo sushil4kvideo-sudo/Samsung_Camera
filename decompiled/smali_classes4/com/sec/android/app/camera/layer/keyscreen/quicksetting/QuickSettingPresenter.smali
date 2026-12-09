@@ -3240,7 +3240,7 @@
 .end method
 
 .method private getSubItemList(Lcom/sec/android/app/camera/interfaces/CommandId;)Ljava/util/List;
-    .locals 14
+    .locals 15
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
@@ -3302,6 +3302,9 @@
     const/4 v9, 0x0
 
     :back_photo_menu_filter_ready
+    if-eqz v9, :back_photo_menu_no_override_clear
+    invoke-static {}, Lcom/sec/android/app/camera/interfaces/Resolution;->clearRuntimeSizeOverrides()V
+    :back_photo_menu_no_override_clear
     const/4 v2, 0x0
 
     .line 11
@@ -3351,6 +3354,7 @@
 
     invoke-static {v5, v11}, Lcom/sec/android/app/camera/util/CameraResolution;->getBackPictureResolution(II)I
     move-result v11
+    move v14, v11
     invoke-static {v11}, Lcom/sec/android/app/camera/interfaces/Resolution;->getResolution(I)Lcom/sec/android/app/camera/interfaces/Resolution;
     move-result-object v11
     invoke-static {v11}, Lcom/sec/android/app/camera/util/CameraResolution;->getSize(Lcom/sec/android/app/camera/interfaces/Resolution;)Landroid/util/Size;
@@ -3362,9 +3366,15 @@
     instance-of v13, v12, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;
     if-eqz v13, :build_photo_size_item
     check-cast v12, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;
+    move-object v13, v12
     invoke-virtual {v12, v11}, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;->isPhotoJpegSizeAvailable(Landroid/util/Size;)Z
     move-result v12
     if-eqz v12, :skip_unsupported_photo_size_item
+
+    invoke-virtual {v13, v11}, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;->getLargestPhotoJpegPictureSize(Landroid/util/Size;)Landroid/util/Size;
+    move-result-object v12
+    if-eqz v12, :skip_unsupported_photo_size_item
+    invoke-static {v14, v12}, Lcom/sec/android/app/camera/interfaces/Resolution;->setRuntimeSizeOverride(ILandroid/util/Size;)V
 
     :build_photo_size_item
     new-instance v6, Li3/p;

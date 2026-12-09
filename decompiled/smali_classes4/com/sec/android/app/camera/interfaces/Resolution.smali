@@ -15,6 +15,7 @@
 
 # static fields
 .field private static final synthetic $VALUES:[Lcom/sec/android/app/camera/interfaces/Resolution;
+.field private static volatile mRuntimeSizeOverrides:Ljava/util/concurrent/ConcurrentHashMap;
 
 .field public static final enum RESOLUTION_1024X576:Lcom/sec/android/app/camera/interfaces/Resolution;
 
@@ -7910,13 +7911,17 @@
 .end method
 
 .method public getHeight()I
-    .locals 0
+    .locals 1
 
-    .line 1
+    invoke-direct {p0}, Lcom/sec/android/app/camera/interfaces/Resolution;->getRuntimeSizeOverride()Landroid/util/Size;
+    move-result-object v0
+    if-eqz v0, :resolution_height_default
+    invoke-virtual {v0}, Landroid/util/Size;->getHeight()I
+    move-result v0
+    return v0
+
+    :resolution_height_default
     iget p0, p0, Lcom/sec/android/app/camera/interfaces/Resolution;->mHeight:I
-
-    .line 2
-    .line 3
     return p0
 .end method
 
@@ -8012,13 +8017,63 @@
     return-object p0
 .end method
 
+.method public static setRuntimeSizeOverride(ILandroid/util/Size;)V
+    .locals 3
+
+    if-eqz p1, :resolution_override_set_done
+    invoke-static {p0}, Lcom/sec/android/app/camera/interfaces/Resolution;->getResolution(I)Lcom/sec/android/app/camera/interfaces/Resolution;
+    move-result-object v0
+
+    sget-object v1, Lcom/sec/android/app/camera/interfaces/Resolution;->mRuntimeSizeOverrides:Ljava/util/concurrent/ConcurrentHashMap;
+    if-nez v1, :resolution_override_map_ready
+    new-instance v1, Ljava/util/concurrent/ConcurrentHashMap;
+    invoke-direct {v1}, Ljava/util/concurrent/ConcurrentHashMap;-><init>()V
+    sput-object v1, Lcom/sec/android/app/camera/interfaces/Resolution;->mRuntimeSizeOverrides:Ljava/util/concurrent/ConcurrentHashMap;
+
+    :resolution_override_map_ready
+    invoke-virtual {v1, v0, p1}, Ljava/util/concurrent/ConcurrentHashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    :resolution_override_set_done
+    return-void
+.end method
+
+.method public static clearRuntimeSizeOverrides()V
+    .locals 1
+
+    sget-object v0, Lcom/sec/android/app/camera/interfaces/Resolution;->mRuntimeSizeOverrides:Ljava/util/concurrent/ConcurrentHashMap;
+    if-eqz v0, :resolution_override_clear_done
+    invoke-virtual {v0}, Ljava/util/concurrent/ConcurrentHashMap;->clear()V
+
+    :resolution_override_clear_done
+    return-void
+.end method
+
+.method private getRuntimeSizeOverride()Landroid/util/Size;
+    .locals 1
+
+    sget-object v0, Lcom/sec/android/app/camera/interfaces/Resolution;->mRuntimeSizeOverrides:Ljava/util/concurrent/ConcurrentHashMap;
+    if-eqz v0, :resolution_override_not_set
+    invoke-virtual {v0, p0}, Ljava/util/concurrent/ConcurrentHashMap;->get(Ljava/lang/Object;)Ljava/lang/Object;
+    move-result-object v0
+    check-cast v0, Landroid/util/Size;
+    return-object v0
+
+    :resolution_override_not_set
+    const/4 v0, 0x0
+    return-object v0
+.end method
+
 .method public getWidth()I
-    .locals 0
+    .locals 1
 
-    .line 1
+    invoke-direct {p0}, Lcom/sec/android/app/camera/interfaces/Resolution;->getRuntimeSizeOverride()Landroid/util/Size;
+    move-result-object v0
+    if-eqz v0, :resolution_width_default
+    invoke-virtual {v0}, Landroid/util/Size;->getWidth()I
+    move-result v0
+    return v0
+
+    :resolution_width_default
     iget p0, p0, Lcom/sec/android/app/camera/interfaces/Resolution;->mWidth:I
-
-    .line 2
-    .line 3
     return p0
 .end method

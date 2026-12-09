@@ -4279,6 +4279,7 @@
     :cond_1
     :goto_0
     invoke-direct {p0}, Lcom/sec/android/app/camera/shootingmode/photo/PhotoPresenter;->resetCompositionGuideByZoom()V
+    invoke-direct {p0}, Lcom/sec/android/app/camera/shootingmode/photo/PhotoPresenter;->updateRuntimePhotoResolution()V
 
     .line 29
     .line 30
@@ -7249,6 +7250,7 @@
 
     .line 1
     invoke-direct {p0, p2, p3}, Lcom/sec/android/app/camera/shootingmode/photo/PhotoPresenter;->handleBackCameraResolutionChanged(II)V
+    invoke-direct {p0}, Lcom/sec/android/app/camera/shootingmode/photo/PhotoPresenter;->updateRuntimePhotoResolution()V
 
     .line 2
     .line 3
@@ -7285,6 +7287,7 @@
 
     .line 1
     invoke-direct {p0, p2, p3}, Lcom/sec/android/app/camera/shootingmode/photo/PhotoPresenter;->handleFrontCameraResolutionChanged(II)V
+    invoke-direct {p0}, Lcom/sec/android/app/camera/shootingmode/photo/PhotoPresenter;->updateRuntimePhotoResolution()V
 
     .line 2
     .line 3
@@ -11716,6 +11719,10 @@
     .line 28
     invoke-virtual {v0, v1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
 
+    iget-object v0, p0, Lcom/sec/android/app/camera/shootingmode/abstraction/AbstractShootingModePresenter;->mSettingChangedListenerKeys:Ljava/util/ArrayList;
+    sget-object v1, Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;->BACK_CAMERA_PICTURE_RATIO:Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
+    invoke-virtual {v0, v1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+
     .line 29
     .line 30
     .line 31
@@ -11863,6 +11870,10 @@
 
     .line 102
     .line 103
+    invoke-virtual {v0, v1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+
+    iget-object v0, p0, Lcom/sec/android/app/camera/shootingmode/abstraction/AbstractShootingModePresenter;->mSettingChangedListenerKeys:Ljava/util/ArrayList;
+    sget-object v1, Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;->FRONT_CAMERA_PICTURE_RATIO:Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
     invoke-virtual {v0, v1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
 
     .line 104
@@ -12020,6 +12031,61 @@
     .line 32
     :cond_2
     return v1
+.end method
+
+.method private updateRuntimePhotoResolution()V
+    .locals 7
+
+    invoke-static {}, Lcom/sec/android/app/camera/interfaces/Resolution;->clearRuntimeSizeOverrides()V
+    iget-object v0, p0, Lcom/sec/android/app/camera/shootingmode/abstraction/AbstractShootingModePresenter;->mEngine:Lcom/sec/android/app/camera/engine/interfaces/Engine;
+    if-eqz v0, :photo_runtime_size_done
+    invoke-interface {v0}, Lcom/sec/android/app/camera/engine/interfaces/Engine;->getCapability()Lcom/sec/android/app/camera/engine/interfaces/Capability;
+    move-result-object v1
+    instance-of v2, v1, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;
+    if-eqz v2, :photo_runtime_size_done
+    check-cast v1, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;
+
+    iget-object v2, p0, Lcom/sec/android/app/camera/shootingmode/abstraction/AbstractShootingModePresenter;->mCameraSettings:Lcom/sec/android/app/camera/interfaces/CameraSettings;
+    invoke-interface {v2}, Lcom/sec/android/app/camera/interfaces/CameraSettings;->getCameraFacing()I
+    move-result v3
+    if-nez v3, :photo_runtime_front
+
+    sget-object v3, Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;->BACK_CAMERA_PICTURE_SIZE:Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
+    invoke-interface {v2, v3}, Lcom/sec/android/app/camera/interfaces/CameraSettings;->get(Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;)I
+    move-result v3
+    sget-object v4, Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;->BACK_CAMERA_PICTURE_RATIO:Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
+    invoke-interface {v2, v4}, Lcom/sec/android/app/camera/interfaces/CameraSettings;->get(Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;)I
+    move-result v4
+    invoke-static {v3, v4}, Lcom/sec/android/app/camera/util/CameraResolution;->getBackPictureResolution(II)I
+    move-result v3
+    goto :photo_runtime_resolution_ready
+
+    :photo_runtime_front
+    sget-object v3, Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;->FRONT_CAMERA_PICTURE_SIZE:Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
+    invoke-interface {v2, v3}, Lcom/sec/android/app/camera/interfaces/CameraSettings;->get(Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;)I
+    move-result v3
+    sget-object v4, Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;->FRONT_CAMERA_PICTURE_RATIO:Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
+    invoke-interface {v2, v4}, Lcom/sec/android/app/camera/interfaces/CameraSettings;->get(Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;)I
+    move-result v4
+    invoke-static {v3, v4}, Lcom/sec/android/app/camera/util/CameraResolution;->getFrontPictureResolution(II)I
+    move-result v3
+
+    :photo_runtime_resolution_ready
+    invoke-static {v3}, Lcom/sec/android/app/camera/interfaces/Resolution;->getResolution(I)Lcom/sec/android/app/camera/interfaces/Resolution;
+    move-result-object v4
+    invoke-static {v4}, Lcom/sec/android/app/camera/util/CameraResolution;->getSize(Lcom/sec/android/app/camera/interfaces/Resolution;)Landroid/util/Size;
+    move-result-object v4
+    invoke-virtual {v1, v4}, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;->isPhotoJpegSizeAvailable(Landroid/util/Size;)Z
+    move-result v5
+    if-eqz v5, :photo_runtime_size_done
+
+    invoke-virtual {v1, v4}, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;->getLargestPhotoJpegPictureSize(Landroid/util/Size;)Landroid/util/Size;
+    move-result-object v6
+    if-eqz v6, :photo_runtime_size_done
+    invoke-static {v3, v6}, Lcom/sec/android/app/camera/interfaces/Resolution;->setRuntimeSizeOverride(ILandroid/util/Size;)V
+
+    :photo_runtime_size_done
+    return-void
 .end method
 
 .method public onActivate()V
@@ -12968,6 +13034,17 @@
     .line 30
     .line 31
     .line 32
+    sget-object v0, Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;->BACK_CAMERA_PICTURE_RATIO:Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
+    if-ne p1, v0, :photo_check_front_ratio
+    invoke-direct {p0}, Lcom/sec/android/app/camera/shootingmode/photo/PhotoPresenter;->updateRuntimePhotoResolution()V
+    goto :photo_ratio_update_done
+
+    :photo_check_front_ratio
+    sget-object v0, Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;->FRONT_CAMERA_PICTURE_RATIO:Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
+    if-ne p1, v0, :photo_ratio_update_done
+    invoke-direct {p0}, Lcom/sec/android/app/camera/shootingmode/photo/PhotoPresenter;->updateRuntimePhotoResolution()V
+
+    :photo_ratio_update_done
     iget-object p0, p0, Lcom/sec/android/app/camera/shootingmode/photo/PhotoPresenter;->mSettingChangeConsumerMap:Ljava/util/EnumMap;
 
     .line 33
@@ -14271,6 +14348,7 @@
     .line 194
     .line 195
     .line 196
+    invoke-static {}, Lcom/sec/android/app/camera/interfaces/Resolution;->clearRuntimeSizeOverrides()V
     return-void
 .end method
 
@@ -15342,6 +15420,7 @@
     .line 6
     .line 7
     .line 8
+    invoke-direct {p0}, Lcom/sec/android/app/camera/shootingmode/photo/PhotoPresenter;->updateRuntimePhotoResolution()V
     invoke-direct {p0}, Lcom/sec/android/app/camera/shootingmode/photo/PhotoPresenter;->isQrCodeDetectionEnabled()Z
 
     .line 9
