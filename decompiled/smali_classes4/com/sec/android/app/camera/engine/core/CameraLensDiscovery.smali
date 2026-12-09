@@ -712,13 +712,17 @@
     const/4 v5, 0x2
     if-lt v4, v5, :logical_parent_next
 
+    # Bind this logical camera only when it actually contains a rear
+    # physical lens wider than the requested main camera.
     const/4 v5, 0x0
-    cmpl-float v6, v8, v5
-    if-lez v6, :check_zoom_ratio_range
-    # A physical wide child alone is insufficient: the logical parent must
-    # advertise sub-1x CONTROL_ZOOM_RATIO support before it is selected.
-    goto :check_zoom_ratio_range
+    cmpg-float v6, v8, v5
+    if-lez v6, :logical_parent_next
+    invoke-static {p0, v7, v8}, Lcom/sec/android/app/camera/engine/core/CameraLensDiscovery;->hasUltraWidePhysicalLens(Landroid/hardware/camera2/CameraManager;Ljava/util/Set;F)Z
+    move-result v5
+    if-eqz v5, :logical_parent_next
 
+    # A physical wide child alone is insufficient: the logical parent must
+    # also advertise sub-1x CONTROL_ZOOM_RATIO support before it is selected.
     :check_zoom_ratio_range
     sget v5, Landroid/os/Build$VERSION;->SDK_INT:I
     const/16 v6, 0x1e
