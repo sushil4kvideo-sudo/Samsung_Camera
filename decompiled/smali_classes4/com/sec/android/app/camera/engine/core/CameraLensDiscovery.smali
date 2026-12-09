@@ -743,6 +743,7 @@
     cmpl-float v6, v4, v5
     if-gez v6, :logical_parent_next
 
+    :parse_logical_parent
     :try_start_parent_parse
     invoke-static {v2}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
     move-result v0
