@@ -2195,7 +2195,7 @@
 
     if-eqz p1, :photo_jpeg_no_size
 
-    invoke-virtual {p0}, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;->getAvailableJpegPictureSizesForPhoto()Ljava/util/List;
+    invoke-virtual/range {p0 .. p0}, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;->getAvailableJpegPictureSizesForPhoto()Ljava/util/List;
     move-result-object v0
     if-eqz v0, :photo_jpeg_no_size
 
@@ -2203,9 +2203,9 @@
     move-result v1
     if-lez v1, :photo_jpeg_no_size
 
-    invoke-virtual {p1}, Landroid/util/Size;->getWidth()I
+    invoke-virtual/range {p1 .. p1}, Landroid/util/Size;->getWidth()I
     move-result v2
-    invoke-virtual {p1}, Landroid/util/Size;->getHeight()I
+    invoke-virtual/range {p1 .. p1}, Landroid/util/Size;->getHeight()I
     move-result v3
     mul-int v4, v2, v3
 
