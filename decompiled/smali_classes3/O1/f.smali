@@ -5481,6 +5481,22 @@
     .line 33
     move-result p0
 
+    sget-object v0, LO1/j;->BACK_WIDE_CAMERA_ID:LO1/j;
+    if-ne p1, v0, :wide_probe_done
+    if-ne p0, p2, :wide_probe_done
+
+    sget-object v0, LO1/j;->BACK_NORMAL_CAMERA_ID:LO1/j;
+    const/4 v1, 0x0
+    invoke-static {v0, v1}, LO1/f;->V(LO1/j;I)I
+    move-result v0
+
+    invoke-static {v0}, Lcom/sec/android/app/camera/engine/core/CameraLensDiscovery;->findUltraWideCameraId(I)I
+    move-result v0
+    const/4 v1, -0x1
+    if-eq v0, v1, :wide_probe_done
+    move p0, v0
+
+    :wide_probe_done
     .line 34
     invoke-static {p0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
