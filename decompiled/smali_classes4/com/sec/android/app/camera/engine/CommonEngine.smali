@@ -3204,7 +3204,54 @@
     .line 112
     move-result-object p1
 
-    .line 113
+    # Resolve the rear still size from this camera's JPEG outputs. The two
+    # mode checks intentionally leave video and Portrait on their old path.
+    iget-object v4, p0, Lcom/sec/android/app/camera/engine/CommonEngine;->mCameraSettings:Lcom/sec/android/app/camera/interfaces/CameraSettings;
+    invoke-interface {v4}, Lcom/sec/android/app/camera/interfaces/CameraSettings;->getCameraFacing()I
+    move-result v4
+    const/4 v5, 0x1
+    if-ne v4, v5, :rear_photo_jpeg_size_done
+
+    iget-object v4, p0, Lcom/sec/android/app/camera/engine/CommonEngine;->mCameraContext:Lcom/sec/android/app/camera/interfaces/CameraContext;
+    invoke-interface {v4}, Lcom/sec/android/app/camera/interfaces/CameraContext;->getShootingModeFeature()Lcom/sec/android/app/camera/interfaces/ShootingModeFeature;
+    move-result-object v4
+    invoke-interface {v4}, Lcom/sec/android/app/camera/interfaces/ShootingModeFeature;->isRecordingMode()Z
+    move-result v5
+    if-nez v5, :rear_photo_jpeg_size_done
+    invoke-interface {v4}, Lcom/sec/android/app/camera/interfaces/ShootingModeFeature;->isPortraitMode()Z
+    move-result v5
+    if-nez v5, :rear_photo_jpeg_size_done
+
+    invoke-virtual {p0}, Lcom/sec/android/app/camera/engine/CommonEngine;->getCapability()Lcom/sec/android/app/camera/engine/interfaces/Capability;
+    move-result-object v4
+    instance-of v5, v4, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;
+    if-eqz v5, :rear_photo_jpeg_size_done
+    check-cast v4, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;
+
+    invoke-virtual {v4, p1}, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;->getLargestPhotoJpegPictureSize(Landroid/util/Size;)Landroid/util/Size;
+    move-result-object v6
+    if-eqz v6, :rear_photo_jpeg_size_no_match
+
+    invoke-virtual {v4, p1}, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;->isPhotoJpegSizeAvailable(Landroid/util/Size;)Z
+    move-result v5
+    if-eqz v5, :rear_photo_jpeg_size_fallback
+    const-string v5, "within_selected_bucket"
+    goto :rear_photo_jpeg_size_log
+
+    :rear_photo_jpeg_size_fallback
+    const-string v5, "max_supported_same_aspect_fallback"
+    goto :rear_photo_jpeg_size_log
+
+    :rear_photo_jpeg_size_no_match
+    const/4 v6, 0x0
+    const-string v5, "no_same_aspect_jpeg_size_keep_requested"
+
+    :rear_photo_jpeg_size_log
+    invoke-virtual {v4, p1, v6, v5}, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;->logPhotoJpegSelection(Landroid/util/Size;Landroid/util/Size;Ljava/lang/String;)V
+    if-eqz v6, :rear_photo_jpeg_size_done
+    move-object p1, v6
+
+    :rear_photo_jpeg_size_done
     invoke-virtual {v2, p1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
 
     .line 114
