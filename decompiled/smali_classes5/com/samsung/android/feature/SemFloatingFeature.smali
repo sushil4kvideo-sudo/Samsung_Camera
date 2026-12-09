@@ -138,6 +138,14 @@
     return p2
 
     :cond_check
+    const-string v0, "TELE_BINNING"
+    invoke-virtual {p1, v0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+    move-result v0
+    if-eqz v0, :cond_front
+    const/4 v0, -0x1
+    return v0
+
+    :cond_front
     const-string v0, "CAMID_FRONT"
     invoke-virtual {p1, v0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
     move-result v0
