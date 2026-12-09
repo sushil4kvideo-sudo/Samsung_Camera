@@ -311,7 +311,7 @@
     move-result-object v11
     invoke-virtual {v4, v11}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
     const-string v11, "mm"
-    invoke-virtual {v4, v11}, Ljava/lang/StringBuilder;->append(Ljava/lang/StringBuilder;)Ljava/lang/StringBuilder;
+    invoke-virtual {v4, v11}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     :report_hidden_next
     add-int/lit8 v5, v5, 0x1
@@ -709,6 +709,7 @@
     invoke-virtual {v3}, Landroid/hardware/camera2/CameraCharacteristics;->getPhysicalCameraIds()Ljava/util/Set;
     move-result-object v4
     if-eqz v4, :logical_parent_next
+    move-object v7, v4
     invoke-interface {v4}, Ljava/util/Set;->size()I
     move-result v4
     const/4 v5, 0x2
@@ -717,7 +718,7 @@
     const/4 v5, 0x0
     cmpl-float v6, v8, v5
     if-lez v6, :check_zoom_ratio_range
-    invoke-static {p0, v4, v8}, Lcom/sec/android/app/camera/engine/core/CameraLensDiscovery;->hasUltraWidePhysicalLens(Landroid/hardware/camera2/CameraManager;Ljava/util/Set;F)Z
+    invoke-static {p0, v7, v8}, Lcom/sec/android/app/camera/engine/core/CameraLensDiscovery;->hasUltraWidePhysicalLens(Landroid/hardware/camera2/CameraManager;Ljava/util/Set;F)Z
     move-result v6
     if-eqz v6, :check_zoom_ratio_range
     goto :parse_logical_parent
