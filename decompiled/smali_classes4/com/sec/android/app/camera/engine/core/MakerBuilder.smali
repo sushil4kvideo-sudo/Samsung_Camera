@@ -1144,7 +1144,18 @@
 .end method
 
 .method private static synthetic lambda$initializeMakerMap$1(Lcom/sec/android/app/camera/engine/interfaces/InternalEngine;)Ljava/lang/Class;
-    .locals 0
+    .locals 2
+
+    # Non-Samsung Camera2 compatibility fallback: standard preview + JPEG still.
+    # Keep Samsung-specific maker selection on Samsung devices.
+    sget-object v0, Landroid/os/Build;->MANUFACTURER:Ljava/lang/String;
+    const-string v1, "samsung"
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
+    move-result v0
+    if-nez v0, :compat_samsung_1
+    sget-object p0, Lcom/samsung/android/camera/core2/maker/MakerFactory;->MAKER_SIMPLE_PHOTO:Ljava/lang/Class;
+    return-object p0
+    :compat_samsung_1
 
     .line 1
     sget-object p0, Lcom/samsung/android/camera/core2/maker/MakerFactory;->MAKER_PRO_PHOTO:Ljava/lang/Class;
@@ -1474,7 +1485,18 @@
 .end method
 
 .method private static synthetic lambda$initializeMakerMap$3(Lcom/sec/android/app/camera/engine/interfaces/InternalEngine;)Ljava/lang/Class;
-    .locals 0
+    .locals 2
+
+    # Non-Samsung Camera2 compatibility fallback: standard preview + JPEG still.
+    # Keep Samsung-specific maker selection on Samsung devices.
+    sget-object v0, Landroid/os/Build;->MANUFACTURER:Ljava/lang/String;
+    const-string v1, "samsung"
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
+    move-result v0
+    if-nez v0, :compat_samsung_3
+    sget-object p0, Lcom/samsung/android/camera/core2/maker/MakerFactory;->MAKER_SIMPLE_PHOTO:Ljava/lang/Class;
+    return-object p0
+    :compat_samsung_3
 
     .line 1
     sget-object p0, Lcom/samsung/android/camera/core2/maker/MakerFactory;->MAKER_SALIENCY_FOOD_PHOTO:Ljava/lang/Class;
@@ -1601,7 +1623,18 @@
 .end method
 
 .method private static synthetic lambda$initializeMakerMap$6(Lcom/sec/android/app/camera/engine/interfaces/InternalEngine;)Ljava/lang/Class;
-    .locals 0
+    .locals 2
+
+    # Non-Samsung Camera2 compatibility fallback: standard preview + JPEG still.
+    # Keep Samsung-specific maker selection on Samsung devices.
+    sget-object v0, Landroid/os/Build;->MANUFACTURER:Ljava/lang/String;
+    const-string v1, "samsung"
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
+    move-result v0
+    if-nez v0, :compat_samsung_6
+    sget-object p0, Lcom/samsung/android/camera/core2/maker/MakerFactory;->MAKER_SIMPLE_PHOTO:Ljava/lang/Class;
+    return-object p0
+    :compat_samsung_6
 
     .line 1
     sget-object p0, Lcom/samsung/android/camera/core2/maker/MakerFactory;->MAKER_SUPER_NIGHT_PHOTO:Ljava/lang/Class;
