@@ -1749,36 +1749,6 @@
     .line 34
     move-result-object v1
 
-    # Route sub-1x requests to a separately exposed rear ultra-wide camera.
-    # Logical multi-camera devices keep using CONTROL_ZOOM_RATIO on the parent.
-    if-ne v1, v0, :wide_route_done
-    const/16 v3, 0x3e8
-    if-lt p1, v3, :wide_check_manufacturer
-    goto :wide_route_done
-
-    :wide_check_manufacturer
-    sget-object v3, Landroid/os/Build;->MANUFACTURER:Ljava/lang/String;
-    if-eqz v3, :wide_route_done
-    const-string v4, "samsung"
-    invoke-virtual {v3, v4}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
-    move-result v3
-    if-nez v3, :wide_route_done
-
-    invoke-static {v0}, Lcom/sec/android/app/camera/interfaces/CameraId;->getDeviceId(Lcom/sec/android/app/camera/interfaces/CameraId;)I
-    move-result v4
-    invoke-static {v4}, Lcom/sec/android/app/camera/engine/core/CameraLensDiscovery;->findUltraWideCameraId(I)I
-    move-result v3
-
-    const/4 v5, -0x1
-    if-eq v3, v5, :wide_route_done
-    if-eq v3, v4, :wide_route_done
-
-    # BACK_WIDE resolves to the discovered standalone/hidden camera ID.
-    sget-object v1, Lcom/sec/android/app/camera/interfaces/CameraId;->BACK_WIDE:Lcom/sec/android/app/camera/interfaces/CameraId;
-    # The separate ultra-wide sensor starts at its native field of view.
-    const/16 p1, 0x3e8
-
-    :wide_route_done
     .line 35
     if-eq v1, v0, :cond_1
 
