@@ -12,7 +12,7 @@ import android.graphics.SurfaceTexture;
 import android.hardware.camera2.*;
 import android.hardware.camera2.params.StreamConfigurationMap;
 import android.media.Image;
-import android.media.ImageFormat;
+import android.graphics.ImageFormat;
 import android.media.ImageReader;
 import android.media.MediaRecorder;
 import android.net.Uri;
