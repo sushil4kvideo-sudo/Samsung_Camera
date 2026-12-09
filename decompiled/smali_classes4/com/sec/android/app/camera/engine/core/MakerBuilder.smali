@@ -1005,6 +1005,17 @@
 .method private static synthetic lambda$initializeMakerMap$0(Lcom/sec/android/app/camera/engine/interfaces/InternalEngine;)Ljava/lang/Class;
     .locals 2
 
+    # Non-Samsung default photo fallback.
+    # Samsung makers require vendor camera extensions; use the minimal JPEG/preview maker elsewhere.
+    sget-object v0, Landroid/os/Build;->MANUFACTURER:Ljava/lang/String;
+    const-string v1, "samsung"
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
+    move-result v0
+    if-nez v0, :compat_samsung_0
+    sget-object p0, Lcom/samsung/android/camera/core2/maker/MakerFactory;->MAKER_SIMPLE_PHOTO:Ljava/lang/Class;
+    return-object p0
+    :compat_samsung_0
+
     .line 1
     invoke-interface {p0}, Lcom/sec/android/app/camera/engine/interfaces/InternalEngine;->getCameraContext()Lcom/sec/android/app/camera/interfaces/CameraContext;
 
@@ -1474,7 +1485,18 @@
 .end method
 
 .method private static synthetic lambda$initializeMakerMap$4(Lcom/sec/android/app/camera/engine/interfaces/InternalEngine;)Ljava/lang/Class;
-    .locals 1
+    .locals 2
+
+    # Non-Samsung portrait fallback avoids the Samsung-only bokeh/depth stream graph.
+    # Samsung makers require vendor camera extensions; use the minimal JPEG/preview maker elsewhere.
+    sget-object v0, Landroid/os/Build;->MANUFACTURER:Ljava/lang/String;
+    const-string v1, "samsung"
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
+    move-result v0
+    if-nez v0, :compat_samsung_4
+    sget-object p0, Lcom/samsung/android/camera/core2/maker/MakerFactory;->MAKER_SIMPLE_PHOTO:Ljava/lang/Class;
+    return-object p0
+    :compat_samsung_4
 
     .line 1
     sget-object v0, LO1/d;->SUPPORT_PORTRAIT_SEAMLESS_ZOOM:LO1/d;
@@ -1557,7 +1579,18 @@
 .end method
 
 .method private static synthetic lambda$initializeMakerMap$5(Lcom/sec/android/app/camera/engine/interfaces/InternalEngine;)Ljava/lang/Class;
-    .locals 0
+    .locals 2
+
+    # Non-Samsung single-bokeh fallback avoids Samsung-only bokeh/depth streams.
+    # Samsung makers require vendor camera extensions; use the minimal JPEG/preview maker elsewhere.
+    sget-object v0, Landroid/os/Build;->MANUFACTURER:Ljava/lang/String;
+    const-string v1, "samsung"
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
+    move-result v0
+    if-nez v0, :compat_samsung_5
+    sget-object p0, Lcom/samsung/android/camera/core2/maker/MakerFactory;->MAKER_SIMPLE_PHOTO:Ljava/lang/Class;
+    return-object p0
+    :compat_samsung_5
 
     .line 1
     sget-object p0, Lcom/samsung/android/camera/core2/maker/MakerFactory;->MAKER_AUTO_BEAUTY_PHOTO:Ljava/lang/Class;
