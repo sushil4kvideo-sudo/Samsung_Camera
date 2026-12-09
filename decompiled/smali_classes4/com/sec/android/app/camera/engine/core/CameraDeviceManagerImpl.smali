@@ -1579,6 +1579,7 @@
 
     .line 73
     invoke-static {v4, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+    invoke-static {v1}, Lcom/sec/android/app/camera/logging/CrashDiagnostics;->recordEvent(Ljava/lang/String;)V
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
