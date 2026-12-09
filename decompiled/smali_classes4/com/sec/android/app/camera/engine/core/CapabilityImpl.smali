@@ -2755,7 +2755,7 @@
 .end method
 
 .method public getAvailableJpegPictureSizes(Z)Ljava/util/List;
-    .locals 1
+    .locals 2
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(Z)",
@@ -2765,85 +2765,73 @@
         }
     .end annotation
 
-    .line 1
-    iget-object v0, p0, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;->mCamCapability:Lcom/samsung/android/camera/core2/CamCapability;
+    # Keep Samsung's vendor stream configuration when it exists.
+    iget-object v1, p0, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;->mCamCapability:Lcom/samsung/android/camera/core2/CamCapability;
 
-    .line 2
-    .line 3
-    invoke-virtual {v0}, Lcom/samsung/android/camera/core2/CamCapability;->u()Ljava/lang/Boolean;
-
-    .line 4
-    .line 5
-    .line 6
+    invoke-virtual {v1}, Lcom/samsung/android/camera/core2/CamCapability;->u()Ljava/lang/Boolean;
     move-result-object v0
-
-    .line 7
     invoke-virtual {v0}, Ljava/lang/Boolean;->booleanValue()Z
-
-    .line 8
-    .line 9
-    .line 10
     move-result v0
 
-    .line 11
-    if-eqz v0, :cond_0
+    if-eqz v0, :cond_vendor_key
 
-    .line 12
-    .line 13
-    iget-object p0, p0, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;->mCamCapability:Lcom/samsung/android/camera/core2/CamCapability;
-
-    .line 14
-    .line 15
+    move-object p0, v1
     invoke-static {p1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
-
-    .line 16
-    .line 17
-    .line 18
     move-result-object p1
-
-    .line 19
     invoke-virtual {p0, p1}, Lcom/samsung/android/camera/core2/CamCapability;->H(Ljava/lang/Integer;)Ljava/util/List;
-
-    .line 20
-    .line 21
-    .line 22
     move-result-object p0
+    goto :check_jpeg_sizes
 
-    .line 23
-    return-object p0
-
-    .line 24
-    :cond_0
-    iget-object p0, p0, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;->mCamCapability:Lcom/samsung/android/camera/core2/CamCapability;
-
-    .line 25
-    .line 26
-    iget-object p0, p0, Lcom/samsung/android/camera/core2/CamCapability;->g:Lcom/samsung/android/camera/core2/local/capability/ScalerCapability;
-
-    .line 27
-    .line 28
-    invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
-
-    .line 29
-    .line 30
-    .line 31
+    :cond_vendor_key
+    iget-object p0, v1, Lcom/samsung/android/camera/core2/CamCapability;->g:Lcom/samsung/android/camera/core2/local/capability/ScalerCapability;
     sget-object p1, Lcom/samsung/android/camera/core2/local/vendorkey/SemCameraCharacteristics;->r0:Landroid/hardware/camera2/CameraCharacteristics$Key;
-
-    .line 32
-    .line 33
     sget-object v0, Lcom/samsung/android/camera/core2/util/SemImageFormat;->JPEG:Lcom/samsung/android/camera/core2/util/SemImageFormat;
-
-    .line 34
-    .line 35
     invoke-virtual {p0, p1, v0}, Lcom/samsung/android/camera/core2/local/capability/ScalerCapability;->a(Landroid/hardware/camera2/CameraCharacteristics$Key;Lcom/samsung/android/camera/core2/util/SemImageFormat;)Ljava/util/List;
-
-    .line 36
-    .line 37
-    .line 38
     move-result-object p0
 
-    .line 39
+    :check_jpeg_sizes
+    if-eqz p0, :standard_jpeg_sizes
+    invoke-interface {p0}, Ljava/util/List;->isEmpty()Z
+    move-result v0
+    if-eqz v0, :return_jpeg_sizes
+
+    :standard_jpeg_sizes
+    # Non-Samsung HALs expose JPEG output sizes through the Android Camera2 key.
+    invoke-static {v1}, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;->getStandardJpegPictureSizes(Lcom/samsung/android/camera/core2/CamCapability;)Ljava/util/List;
+    move-result-object p0
+
+    :return_jpeg_sizes
     return-object p0
+.end method
+
+.method private static getStandardJpegPictureSizes(Lcom/samsung/android/camera/core2/CamCapability;)Ljava/util/List;
+    .locals 2
+
+    iget-object v0, p0, Lcom/samsung/android/camera/core2/CamCapability;->d:Lcom/samsung/android/camera/core2/CamCapability$CameraCharacteristicsSupplier;
+    if-eqz v0, :empty_standard_jpeg_sizes
+
+    invoke-interface {v0}, Lcom/samsung/android/camera/core2/CamCapability$CameraCharacteristicsSupplier;->a()Landroid/hardware/camera2/CameraCharacteristics;
+    move-result-object v0
+    if-eqz v0, :empty_standard_jpeg_sizes
+
+    sget-object v1, Landroid/hardware/camera2/CameraCharacteristics;->SCALER_STREAM_CONFIGURATION_MAP:Landroid/hardware/camera2/CameraCharacteristics$Key;
+    invoke-virtual {v0, v1}, Landroid/hardware/camera2/CameraCharacteristics;->get(Landroid/hardware/camera2/CameraCharacteristics$Key;)Ljava/lang/Object;
+    move-result-object v0
+    check-cast v0, Landroid/hardware/camera2/params/StreamConfigurationMap;
+    if-eqz v0, :empty_standard_jpeg_sizes
+
+    const/16 v1, 0x100
+    invoke-virtual {v0, v1}, Landroid/hardware/camera2/params/StreamConfigurationMap;->getOutputSizes(I)[Landroid/util/Size;
+    move-result-object v0
+    if-eqz v0, :empty_standard_jpeg_sizes
+
+    invoke-static {v0}, Ljava/util/Arrays;->asList([Ljava/lang/Object;)Ljava/util/List;
+    move-result-object v0
+    return-object v0
+
+    :empty_standard_jpeg_sizes
+    sget-object v0, Ljava/util/Collections;->EMPTY_LIST:Ljava/util/List;
+    return-object v0
 .end method
 
 .method public getAvailableMetadataSurfaceSize()Landroid/util/Size;
