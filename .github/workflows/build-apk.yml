@@ -40,7 +40,15 @@ jobs:
           git add gradlew gradlew.bat gradle/wrapper/
           if ! git diff --cached --quiet; then
             git commit -m "Add Gradle wrapper for Android Studio"
-            git push origin HEAD:main
+            if ! git push origin HEAD:main; then
+              git fetch origin main
+              if git cat-file -e origin/main:gradle/wrapper/gradle-wrapper.jar; then
+                echo "Gradle Wrapper was already added by a concurrent build."
+              else
+                git rebase origin/main
+                git push origin HEAD:main
+              fi
+            fi
           fi
       - name: Build debug APK
         run: ./gradlew --no-daemon :app:assembleDebug
