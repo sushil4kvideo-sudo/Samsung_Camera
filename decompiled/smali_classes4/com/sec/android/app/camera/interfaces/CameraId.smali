@@ -917,31 +917,34 @@
 
     .line 6
     :pswitch_3
-    sget-object p0, LO1/j;->BACK_WIDE_CAMERA_ID:LO1/j;
-
-    invoke-static {p0}, LC/e;->R(LO1/j;)I
-
-    move-result p0
-
-    # Probe public and hidden Camera2 IDs (0-5), including logical-camera parents.
-    # Prefer a discovered usable ultra-wide ID; retain Samsung's configured ID on failure.
+    # Probe first so a missing Samsung vendor BACK_WIDE mapping cannot block discovery.
     sget-object v0, LO1/j;->BACK_NORMAL_CAMERA_ID:LO1/j;
 
     invoke-static {v0}, LC/e;->R(LO1/j;)I
 
     move-result v0
 
+    # CameraLensDiscovery probes public IDs and hidden numeric IDs 0-5.
     invoke-static {v0}, Lcom/sec/android/app/camera/engine/core/CameraLensDiscovery;->findUltraWideCameraId(I)I
 
     move-result v0
 
     const/4 v1, -0x1
 
-    if-eq v0, v1, :use_configured_wide
+    if-ne v0, v1, :use_discovered_wide
 
+    # Preserve the original Samsung lens mapping when Camera2 probing finds nothing.
+    sget-object p0, LO1/j;->BACK_WIDE_CAMERA_ID:LO1/j;
+
+    invoke-static {p0}, LC/e;->R(LO1/j;)I
+
+    move-result p0
+
+    return p0
+
+    :use_discovered_wide
     move p0, v0
 
-    :use_configured_wide
     return p0
 
     .line 7
