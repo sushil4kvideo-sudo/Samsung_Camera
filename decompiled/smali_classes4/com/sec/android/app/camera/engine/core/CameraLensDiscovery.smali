@@ -438,11 +438,8 @@
     move-result-object v10
     check-cast v10, Ljava/lang/String;
 
-    invoke-interface {v4, v10}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
-    move-result v7
-    if-eqz v7, :candidate_is_standalone
-    goto :candidate_loop
-    :candidate_is_standalone
+    # Hidden physical lens IDs are eligible for the vendor camera device manager.
+    # They are not opened through the public Android CameraManager API here.
     invoke-virtual {v10, v8}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
     move-result v7
     if-nez v7, :candidate_loop
@@ -475,9 +472,9 @@
     invoke-static {v9}, Lcom/sec/android/app/camera/engine/core/CameraLensDiscovery;->getEquivalentFocalLength(Landroid/hardware/camera2/CameraCharacteristics;)F
     move-result v10
     cmpg-float v7, v10, v12
-    if-ltz v7, :candidate_loop
+    if-gez v7, :candidate_loop
     cmpg-float v7, v10, v13
-    if-ltz v7, :candidate_loop
+    if-gez v7, :candidate_loop
     move v13, v10
     move-object v14, v11
     goto :candidate_loop
@@ -718,10 +715,9 @@
     const/4 v5, 0x0
     cmpl-float v6, v8, v5
     if-lez v6, :check_zoom_ratio_range
-    invoke-static {p0, v7, v8}, Lcom/sec/android/app/camera/engine/core/CameraLensDiscovery;->hasUltraWidePhysicalLens(Landroid/hardware/camera2/CameraManager;Ljava/util/Set;F)Z
-    move-result v6
-    if-eqz v6, :check_zoom_ratio_range
-    goto :parse_logical_parent
+    # A physical wide child alone is insufficient: the logical parent must
+    # advertise sub-1x CONTROL_ZOOM_RATIO support before it is selected.
+    goto :check_zoom_ratio_range
 
     :check_zoom_ratio_range
     sget v5, Landroid/os/Build$VERSION;->SDK_INT:I
