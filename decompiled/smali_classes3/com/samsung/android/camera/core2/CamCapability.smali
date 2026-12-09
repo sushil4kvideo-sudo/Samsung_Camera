@@ -1191,7 +1191,7 @@
 .end method
 
 .method public final I()Ljava/lang/Float;
-    .locals 3
+    .locals 6
 
     .line 1
     iget-object p0, p0, Lcom/samsung/android/camera/core2/CamCapability;->g:Lcom/samsung/android/camera/core2/local/capability/ScalerCapability;
@@ -1269,6 +1269,40 @@
     .line 38
     check-cast v0, Ljava/lang/Float;
 
+    # Merge the standard Camera2 zoom-ratio lower bound with Samsung's
+    # vendor value. Non-Samsung logical cameras often expose only the
+    # standard CONTROL_ZOOM_RATIO_RANGE.
+    sget v1, Landroid/os/Build$VERSION;->SDK_INT:I
+    const/16 v2, 0x1e
+    if-lt v1, v2, :cache_zoom_min
+
+    iget-object v1, p0, Lcom/samsung/android/camera/core2/local/capability/ScalerCapability;->a:Lcom/samsung/android/camera/core2/CamCapability$CameraCharacteristicsSupplier;
+    invoke-interface {v1}, Lcom/samsung/android/camera/core2/CamCapability$CameraCharacteristicsSupplier;->a()Landroid/hardware/camera2/CameraCharacteristics;
+    move-result-object v1
+    if-eqz v1, :cache_zoom_min
+
+    sget-object v2, Landroid/hardware/camera2/CameraCharacteristics;->CONTROL_ZOOM_RATIO_RANGE:Landroid/hardware/camera2/CameraCharacteristics$Key;
+    invoke-virtual {v1, v2}, Landroid/hardware/camera2/CameraCharacteristics;->get(Landroid/hardware/camera2/CameraCharacteristics$Key;)Ljava/lang/Object;
+    move-result-object v1
+    check-cast v1, Landroid/util/Range;
+    if-eqz v1, :cache_zoom_min
+
+    invoke-virtual {v1}, Landroid/util/Range;->getLower()Ljava/lang/Comparable;
+    move-result-object v1
+    check-cast v1, Ljava/lang/Float;
+    if-eqz v1, :cache_zoom_min
+
+    invoke-virtual {v1}, Ljava/lang/Float;->floatValue()F
+    move-result v2
+    invoke-virtual {v0}, Ljava/lang/Float;->floatValue()F
+    move-result v3
+    cmpl-float v4, v2, v3
+    if-gez v4, :cache_zoom_min
+
+    invoke-static {v2}, Ljava/lang/Float;->valueOf(F)Ljava/lang/Float;
+    move-result-object v0
+
+    :cache_zoom_min
     .line 39
     .line 40
     iput-object v0, p0, Lcom/samsung/android/camera/core2/local/capability/ScalerCapability;->h:Ljava/lang/Float;
