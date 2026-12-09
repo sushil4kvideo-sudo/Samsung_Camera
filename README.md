@@ -1,17 +1,32 @@
 # Simple Camera
 
-Native Android Studio project using only standard Android Camera2 and MediaRecorder APIs.
+Vendor-independent Android camera application built with standard Android Camera2 and MediaRecorder APIs.
 
-- Photo: Camera2 JPEG capture. The resolution selector is populated from the active camera's actual JPEG output sizes.
-- Video: Camera2 preview/recording session with MediaRecorder. Video sizes come from the active camera HAL.
-- Other visible modes (Night, Portrait, Pro, Pro Video, Food, Slow Motion, Hyperlapse, Panorama) show **Coming Soon** and do not pretend to capture.
-- Reconstructed native camera UI with animated mode selection and shutter feedback.
-- No manufacturer SDK, private permission, vendor class, or proprietary service.
+## Features
 
-## Build
+- **Photo:** Camera2 JPEG capture. The resolution selector lists every JPEG output size reported by the active camera.
+- **Video:** Camera2 preview/recording session with MediaRecorder. Available video sizes and frame-rate limits are queried from the active camera.
+- **Coming Soon:** Night, Portrait, Pro, Pro Video, Food, Slow Motion, Hyperlapse, and Panorama remain visible in the shooting-mode strip and show **Coming Soon**.
+- Reconstructed camera interface with animated mode selection and shutter feedback.
+- Photos and videos save under `DCIM/SimpleCamera`.
+- No manufacturer SDKs, vendor permissions, private services, or branded camera code.
 
-Use JDK 17, Gradle 9.6.0 and Android SDK Platform 36. Open the repository root in Android Studio, sync Gradle and run the app. GitHub Actions builds a debug APK on pushes to main.
+## Get the project
 
-## Notes
+Open the repository root in Android Studio, or download the **simple-camera-android-studio-project** artifact from the latest successful GitHub Actions run. The artifact includes the Gradle Wrapper and is ready to import.
 
-Camera capabilities depend on the device Camera2 HAL. Only reported image/video sizes are offered. Photos and videos are saved under DCIM/SimpleCamera. Camera permission is required; microphone permission is requested only when starting video recording.
+## Get the APK
+
+Open **Actions**, select the latest successful **Build Simple Camera APK** run, and download the `simple-camera-debug-apk` artifact.
+
+## Build requirements
+
+- JDK 17
+- Gradle 9.6.0 (the project artifact includes the Gradle Wrapper)
+- Android SDK Platform 36
+
+## Device support notes
+
+Camera2 only exposes streams and controls provided by the device's camera HAL. The app does not invent resolutions or frame rates that the camera does not report. Microphone permission is requested only when recording video with audio.
+
+The original repository contained only a compiled vendor APK and decompiled proprietary code, not a maintainable Android Studio source project. This project is a clean native reconstruction; it preserves the shooting-mode concepts and provides its own animations, but it is not a pixel-for-pixel copy of proprietary UI assets.
