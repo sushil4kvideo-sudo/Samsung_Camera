@@ -1492,7 +1492,7 @@
 .end method
 
 .method private getCamcorderResolutionSubItemList(Lcom/sec/android/app/camera/interfaces/CommandId;)Ljava/util/List;
-    .locals 11
+    .locals 14
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
@@ -1582,6 +1582,20 @@
     move-result-object v2
 
     .line 40
+    # Filter only the normal rear video size menu against the active Camera2 stream map.
+    const/4 v11, 0x0
+    sget-object v12, Lcom/sec/android/app/camera/interfaces/CommandId;->BACK_CAMCORDER_RESOLUTION_MENU:Lcom/sec/android/app/camera/interfaces/CommandId;
+    if-ne p1, v12, :video_menu_filter_ready
+    iget-object v12, p0, Lcom/sec/android/app/camera/layer/keyscreen/quicksetting/QuickSettingPresenter;->mCameraContext:Lcom/sec/android/app/camera/interfaces/CameraContext;
+    invoke-interface {v12}, Lcom/sec/android/app/camera/interfaces/CameraContext;->getCameraSettings()Lcom/sec/android/app/camera/interfaces/CameraSettings;
+    move-result-object v12
+    invoke-interface {v12}, Lcom/sec/android/app/camera/interfaces/CameraSettings;->getCameraFacing()I
+    move-result v12
+    const/4 v13, 0x1
+    if-ne v12, v13, :video_menu_filter_ready
+    const/4 v11, 0x1
+
+    :video_menu_filter_ready
     new-instance v3, Ljava/lang/StringBuilder;
 
     .line 41
@@ -1651,6 +1665,16 @@
     move-result v6
 
     .line 74
+    if-eqz v11, :video_capability_filter_ready
+    aget-object v12, v2, v5
+    iget-object v13, p0, Lcom/sec/android/app/camera/layer/keyscreen/quicksetting/QuickSettingPresenter;->mEngine:Lcom/sec/android/app/camera/engine/interfaces/Engine;
+    invoke-interface {v13}, Lcom/sec/android/app/camera/engine/interfaces/Engine;->getCapability()Lcom/sec/android/app/camera/engine/interfaces/Capability;
+    move-result-object v13
+    invoke-interface {v13, v12}, Lcom/sec/android/app/camera/engine/interfaces/Capability;->isVideoResolutionSupported(Lcom/sec/android/app/camera/interfaces/Resolution;)Z
+    move-result v13
+    if-eqz v13, :goto_2
+
+    :video_capability_filter_ready
     const/4 v7, -0x1
 
     .line 75
