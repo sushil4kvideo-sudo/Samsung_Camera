@@ -107,6 +107,8 @@
     invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
     move-result-object v0
     invoke-static {p0, v0}, Lcom/sec/android/app/camera/logging/CrashDiagnostics;->append(Landroid/content/Context;Ljava/lang/String;)V
+    # A HAL/mode error is actionable even when no Java exception is thrown.
+    invoke-static {}, Lcom/sec/android/app/camera/logging/CrashDiagnostics;->launchCrashScreen()V
     return-void
 .end method
 
