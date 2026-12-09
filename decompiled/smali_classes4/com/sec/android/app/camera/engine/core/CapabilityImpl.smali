@@ -2086,30 +2086,30 @@
     move-result v7
     if-eqz v7, :standard_video_size_next
 
-    invoke-virtual {p1}, Lcom/sec/android/app/camera/interfaces/Resolution;->getMaxFps()I
-    move-result v7
-    const/16 v5, 0x1e
-    if-gt v7, v5, :standard_video_check_min_duration
-
-    const/4 v0, 0x1
-    return v0
-
-    :standard_video_check_min_duration
     invoke-virtual {v0, v1, v6}, Landroid/hardware/camera2/params/StreamConfigurationMap;->getOutputMinFrameDuration(Ljava/lang/Class;Landroid/util/Size;)J
     move-result-wide v4
     const-wide/16 v6, 0x0
     cmp-long v6, v4, v6
-    if-lez v6, :standard_video_unsupported
+    if-lez v6, :standard_video_unknown_duration
 
-    const-wide v4, 0x3b9aca00
+    const-wide v6, 0x3b9aca00
     invoke-virtual {p1}, Lcom/sec/android/app/camera/interfaces/Resolution;->getMaxFps()I
-    move-result v6
-    int-to-long v6, v6
-    div-long/2addr v4, v6
+    move-result v4
+    int-to-long v4, v4
+    div-long/2addr v6, v4
     invoke-virtual {v0, v1, v3}, Landroid/hardware/camera2/params/StreamConfigurationMap;->getOutputMinFrameDuration(Ljava/lang/Class;Landroid/util/Size;)J
-    move-result-wide v6
-    cmp-long v4, v6, v4
+    move-result-wide v4
+    cmp-long v4, v4, v6
     if-gtz v4, :standard_video_unsupported
+
+    const/4 v0, 0x1
+    return v0
+
+    :standard_video_unknown_duration
+    invoke-virtual {p1}, Lcom/sec/android/app/camera/interfaces/Resolution;->getMaxFps()I
+    move-result v4
+    const/16 v5, 0x1e
+    if-gt v4, v5, :standard_video_unsupported
 
     const/4 v0, 0x1
     return v0
