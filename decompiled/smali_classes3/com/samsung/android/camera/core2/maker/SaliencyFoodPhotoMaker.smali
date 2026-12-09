@@ -2016,43 +2016,10 @@
 .end method
 
 .method public preparePreviewCbStreamConfig(Lcom/samsung/android/camera/core2/CamCapability;Lcom/samsung/android/camera/core2/container/DeviceConfiguration;)V
-    .locals 1
+    .locals 0
 
-    .line 1
-    iget-object p1, p1, Lcom/samsung/android/camera/core2/CamCapability;->e:Lcom/samsung/android/camera/core2/local/capability/FeatureCapability;
-
-    .line 2
-    .line 3
-    sget-object v0, Lcom/samsung/android/camera/core2/local/capability/AvailableFeature;->OBJECT_DETECTOR:Lcom/samsung/android/camera/core2/local/capability/AvailableFeature;
-
-    .line 4
-    .line 5
-    invoke-virtual {p1, v0}, Lcom/samsung/android/camera/core2/local/capability/FeatureCapability;->a(Lcom/samsung/android/camera/core2/local/capability/AvailableFeature;)Ljava/lang/Boolean;
-
-    .line 6
-    .line 7
-    .line 8
-    move-result-object p1
-
-    .line 9
-    invoke-virtual {p1}, Ljava/lang/Boolean;->booleanValue()Z
-
-    .line 10
-    .line 11
-    .line 12
-    move-result p1
-
-    .line 13
-    if-nez p1, :cond_0
-
-    .line 14
-    .line 15
-    invoke-virtual {p0, p2}, Lcom/samsung/android/camera/core2/maker/PhotoMakerBase;->prepareMainPreviewCbStreamConfig(Lcom/samsung/android/camera/core2/container/DeviceConfiguration;)V
-
-    .line 16
-    .line 17
-    .line 18
-    :cond_0
+    # Non-Samsung Camera2 fallback: omit optional YUV preview callback streams.
+    # The main preview surface and still JPEG stream remain configured by the maker.
     return-void
 .end method
 

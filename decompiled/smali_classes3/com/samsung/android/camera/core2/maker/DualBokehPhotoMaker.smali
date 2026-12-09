@@ -3409,12 +3409,8 @@
 .method public preparePreviewCbStreamConfig(Lcom/samsung/android/camera/core2/CamCapability;Lcom/samsung/android/camera/core2/container/DeviceConfiguration;)V
     .locals 0
 
-    .line 1
-    invoke-virtual {p0, p2}, Lcom/samsung/android/camera/core2/maker/PhotoMakerBase;->prepareMainPreviewCbStreamConfig(Lcom/samsung/android/camera/core2/container/DeviceConfiguration;)V
-
-    .line 2
-    .line 3
-    .line 4
+    # Non-Samsung Camera2 fallback: omit optional YUV preview callback streams.
+    # The main preview surface and still JPEG stream remain configured by the maker.
     return-void
 .end method
 
