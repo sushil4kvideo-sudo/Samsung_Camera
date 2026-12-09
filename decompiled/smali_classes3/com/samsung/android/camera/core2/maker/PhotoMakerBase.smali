@@ -2087,6 +2087,8 @@
     .line 126
     invoke-virtual {p0, p3, p2}, Lcom/samsung/android/camera/core2/maker/PhotoMakerBase;->preparePictureStreamConfig(Lcom/samsung/android/camera/core2/CamCapability;Lcom/samsung/android/camera/core2/container/DeviceConfiguration;)V
 
+    invoke-direct {p0}, Lcom/samsung/android/camera/core2/maker/PhotoMakerBase;->reduceToPrimaryJpegStream()V
+
     .line 127
     .line 128
     .line 129
@@ -2978,161 +2980,35 @@
 .end method
 
 .method public createSurfaceConfig(Lcom/samsung/android/camera/core2/container/DeviceConfiguration;)Lcom/samsung/android/camera/core2/container/SessionConfig$SurfaceConfigCollector;
-    .locals 9
+    .locals 13
 
-    .line 1
+    # Main preview surface only; primary JPEG capture remains a separate still stream.
     new-instance v0, Lcom/samsung/android/camera/core2/container/SessionConfig$SurfaceConfigCollector;
 
-    .line 2
-    .line 3
     new-instance v1, Lcom/samsung/android/camera/core2/container/SessionConfig$PreviewSurfaceConfig;
 
-    .line 4
-    .line 5
     invoke-virtual {p0}, Lcom/samsung/android/camera/core2/maker/MakerBase;->getMainPreviewSurface()Landroid/view/Surface;
+    move-result-object v9
 
-    .line 6
-    .line 7
-    .line 8
-    move-result-object v2
+    iget-object v10, p0, Lcom/samsung/android/camera/core2/maker/MakerBase;->mMainPreviewSurfaceOption:Ljava/lang/Integer;
 
-    .line 9
-    iget-object v3, p0, Lcom/samsung/android/camera/core2/maker/MakerBase;->mMainPreviewSurfaceOption:Ljava/lang/Integer;
-
-    .line 10
-    .line 11
     invoke-virtual {p0}, Lcom/samsung/android/camera/core2/maker/MakerBase;->getMainPreviewSurfaceSize()Landroid/util/Size;
+    move-result-object v11
 
-    .line 12
-    .line 13
-    .line 14
-    move-result-object v4
+    iget v12, p0, Lcom/samsung/android/camera/core2/maker/MakerBase;->mMirrorMode:I
 
-    .line 15
-    invoke-virtual {p1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    invoke-direct {v1, v9, v10, v11, v12}, Lcom/samsung/android/camera/core2/container/SessionConfig$PreviewSurfaceConfig;-><init>(Landroid/view/Surface;Ljava/lang/Integer;Landroid/util/Size;I)V
 
-    .line 16
-    .line 17
-    .line 18
-    iget v5, p0, Lcom/samsung/android/camera/core2/maker/MakerBase;->mMirrorMode:I
-
-    .line 19
-    .line 20
-    invoke-direct {v1, v2, v3, v4, v5}, Lcom/samsung/android/camera/core2/container/SessionConfig$PreviewSurfaceConfig;-><init>(Landroid/view/Surface;Ljava/lang/Integer;Landroid/util/Size;I)V
-
-    .line 21
-    .line 22
-    .line 23
-    new-instance v4, Lcom/samsung/android/camera/core2/container/SessionConfig$ExtraPreviewSurfaceConfig;
-
-    .line 24
-    .line 25
-    invoke-virtual {p0}, Lcom/samsung/android/camera/core2/maker/MakerBase;->getFirstExtraPreviewSurface()Landroid/view/Surface;
-
-    .line 26
-    .line 27
-    .line 28
-    move-result-object v2
-
-    .line 29
-    iget-object v3, p0, Lcom/samsung/android/camera/core2/maker/MakerBase;->mExtraPreviewSurfaceOption:Ljava/lang/Integer;
-
-    .line 30
-    .line 31
-    iget-object v5, p0, Lcom/samsung/android/camera/core2/maker/MakerBase;->mPreviewUpdateByHal:Ljava/lang/Boolean;
-
-    .line 32
-    .line 33
-    invoke-direct {v4, v2, v3, v5}, Lcom/samsung/android/camera/core2/container/SessionConfig$ExtraPreviewSurfaceConfig;-><init>(Landroid/view/Surface;Ljava/lang/Integer;Ljava/lang/Boolean;)V
-
-    .line 34
-    .line 35
-    .line 36
-    new-instance v5, Lcom/samsung/android/camera/core2/container/SessionConfig$ExtraPreviewSurfaceConfig;
-
-    .line 37
-    .line 38
-    invoke-virtual {p0}, Lcom/samsung/android/camera/core2/maker/MakerBase;->getSecondExtraPreviewSurface()Landroid/view/Surface;
-
-    .line 39
-    .line 40
-    .line 41
-    move-result-object v2
-
-    .line 42
-    iget-object v3, p0, Lcom/samsung/android/camera/core2/maker/MakerBase;->mExtraPreviewSurfaceOption:Ljava/lang/Integer;
-
-    .line 43
-    .line 44
-    iget-object v6, p0, Lcom/samsung/android/camera/core2/maker/MakerBase;->mPreviewUpdateByHal:Ljava/lang/Boolean;
-
-    .line 45
-    .line 46
-    invoke-direct {v5, v2, v3, v6}, Lcom/samsung/android/camera/core2/container/SessionConfig$ExtraPreviewSurfaceConfig;-><init>(Landroid/view/Surface;Ljava/lang/Integer;Ljava/lang/Boolean;)V
-
-    .line 47
-    .line 48
-    .line 49
-    new-instance v6, Lcom/samsung/android/camera/core2/container/SessionConfig$MirrorPreviewSurfaceConfig;
-
-    .line 50
-    .line 51
-    invoke-virtual {p0}, Lcom/samsung/android/camera/core2/maker/MakerBase;->getMirrorPreviewSurface()Landroid/view/Surface;
-
-    .line 52
-    .line 53
-    .line 54
-    move-result-object v2
-
-    .line 55
-    iget-object v3, p0, Lcom/samsung/android/camera/core2/maker/MakerBase;->mMirrorPreviewSurfaceOption:Ljava/lang/Integer;
-
-    .line 56
-    .line 57
-    iget-object p1, p1, Lcom/samsung/android/camera/core2/container/DeviceConfiguration;->f:Lcom/samsung/android/camera/core2/container/DeviceConfiguration$MirrorOption;
-
-    .line 58
-    .line 59
-    invoke-direct {v6, v2, v3, p1}, Lcom/samsung/android/camera/core2/container/SessionConfig$MirrorPreviewSurfaceConfig;-><init>(Landroid/view/Surface;Ljava/lang/Integer;Lcom/samsung/android/camera/core2/container/DeviceConfiguration$MirrorOption;)V
-
-    .line 60
-    .line 61
-    .line 62
-    new-instance v7, Lcom/samsung/android/camera/core2/container/SessionConfig$SurfaceConfig;
-
-    .line 63
-    .line 64
-    invoke-virtual {p0}, Lcom/samsung/android/camera/core2/maker/MakerBase;->getDepthSurface()Landroid/view/Surface;
-
-    .line 65
-    .line 66
-    .line 67
-    move-result-object p1
-
-    .line 68
-    iget-object p0, p0, Lcom/samsung/android/camera/core2/maker/MakerBase;->mDepthSurfaceOption:Ljava/lang/Integer;
-
-    .line 69
-    .line 70
-    invoke-direct {v7, p1, p0}, Lcom/samsung/android/camera/core2/container/SessionConfig$SurfaceConfig;-><init>(Landroid/view/Surface;Ljava/lang/Integer;)V
-
-    .line 71
-    .line 72
-    .line 73
+    const/4 v2, 0x0
+    const/4 v3, 0x0
+    const/4 v4, 0x0
+    const/4 v5, 0x0
+    const/4 v6, 0x0
+    const/4 v7, 0x0
     const/4 v8, 0x0
 
-    .line 74
-    const/4 v2, 0x0
-
-    .line 75
-    const/4 v3, 0x0
-
-    .line 76
     invoke-direct/range {v0 .. v8}, Lcom/samsung/android/camera/core2/container/SessionConfig$SurfaceConfigCollector;-><init>(Lcom/samsung/android/camera/core2/container/SessionConfig$PreviewSurfaceConfig;Lcom/samsung/android/camera/core2/container/SessionConfig$SurfaceConfig;Lcom/samsung/android/camera/core2/container/SessionConfig$SurfaceConfig;Lcom/samsung/android/camera/core2/container/SessionConfig$ExtraPreviewSurfaceConfig;Lcom/samsung/android/camera/core2/container/SessionConfig$ExtraPreviewSurfaceConfig;Lcom/samsung/android/camera/core2/container/SessionConfig$MirrorPreviewSurfaceConfig;Lcom/samsung/android/camera/core2/container/SessionConfig$SurfaceConfig;Lcom/samsung/android/camera/core2/container/SessionConfig$SurfaceConfig;)V
 
-    .line 77
-    .line 78
-    .line 79
     return-object v0
 .end method
 
@@ -4357,6 +4233,36 @@
 
     .line 85
     throw v0
+.end method
+
+.method private reduceToPrimaryJpegStream()V
+    .locals 3
+
+    iget-object v0, p0, Lcom/samsung/android/camera/core2/maker/MakerBase;->mMakerPicStreamConfig:Lcom/samsung/android/camera/core2/maker/MakerPictureStreamConfiguration;
+
+    sget-object v1, Lcom/samsung/android/camera/core2/CamDeviceRequestOptions$PictureRequestType;->FIRST_COMP:Lcom/samsung/android/camera/core2/CamDeviceRequestOptions$PictureRequestType;
+
+    invoke-virtual {v0, v1}, Lcom/samsung/android/camera/core2/maker/MakerPictureStreamConfiguration;->get(Lcom/samsung/android/camera/core2/CamDeviceRequestOptions$PictureRequestType;)Lcom/samsung/android/camera/core2/container/PictureStreamInfo;
+    move-result-object v2
+
+    invoke-virtual {v0}, Lcom/samsung/android/camera/core2/maker/MakerPictureStreamConfiguration;->clear()V
+
+    if-eqz v2, :cond_0
+
+    invoke-virtual {v0, v1, v2}, Lcom/samsung/android/camera/core2/maker/MakerPictureStreamConfiguration;->put(Lcom/samsung/android/camera/core2/CamDeviceRequestOptions$PictureRequestType;Lcom/samsung/android/camera/core2/container/PictureStreamInfo;)V
+
+    :cond_0
+    const/4 v2, 0x0
+
+    iput-object v2, p0, Lcom/samsung/android/camera/core2/maker/PhotoMakerBase;->mPictureDepthStreamInfo:Lcom/samsung/android/camera/core2/container/PictureStreamInfo;
+
+    iput-object v2, p0, Lcom/samsung/android/camera/core2/maker/PhotoMakerBase;->mThumbnailStreamInfo:Lcom/samsung/android/camera/core2/container/PictureStreamInfo;
+
+    iput-object v2, p0, Lcom/samsung/android/camera/core2/maker/MakerBase;->mMainPreviewCbStreamInfo:Lcom/samsung/android/camera/core2/container/PictureStreamInfo;
+
+    iput-object v2, p0, Lcom/samsung/android/camera/core2/maker/MakerBase;->mSubPreviewCbStreamInfo:Lcom/samsung/android/camera/core2/container/PictureStreamInfo;
+
+    return-void
 .end method
 
 .method public preparePreviewCbStreamConfig(Lcom/samsung/android/camera/core2/CamCapability;Lcom/samsung/android/camera/core2/container/DeviceConfiguration;)V
@@ -7253,305 +7159,12 @@
 .end method
 
 .method public declared-synchronized setMainPreviewCallback(Lcom/samsung/android/camera/core2/callback/PreviewCallback;Landroid/os/Handler;)I
-    .locals 4
+    .locals 1
 
-    .line 1
-    monitor-enter p0
-
-    .line 2
-    :try_start_0
-    invoke-virtual {p0}, Lcom/samsung/android/camera/core2/maker/MakerBase;->getMakerTag()Ljava/lang/String;
-
-    .line 3
-    .line 4
-    .line 5
-    move-result-object v0
-
-    .line 6
-    const-string v1, "setMainPreviewCallback(%s)"
-
-    .line 7
-    .line 8
-    invoke-static {p1}, Ljava/lang/System;->identityHashCode(Ljava/lang/Object;)I
-
-    .line 9
-    .line 10
-    .line 11
-    move-result v2
-
-    .line 12
-    invoke-static {v2}, Ljava/lang/Integer;->toHexString(I)Ljava/lang/String;
-
-    .line 13
-    .line 14
-    .line 15
-    move-result-object v2
-
-    .line 16
-    filled-new-array {v2}, [Ljava/lang/Object;
-
-    .line 17
-    .line 18
-    .line 19
-    move-result-object v2
-
-    .line 20
-    invoke-static {v0, v1, v2}, Lcom/samsung/android/camera/core2/util/CLog;->i(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
-
-    .line 21
-    .line 22
-    .line 23
-    iget-object v0, p0, Lcom/samsung/android/camera/core2/maker/MakerBase;->mMainPreviewCallbackForwarder:Lcom/samsung/android/camera/core2/callback/forwarder/PreviewBufferCallbackForwarder;
-
-    .line 24
-    .line 25
-    invoke-static {p2}, Ljava/util/Optional;->ofNullable(Ljava/lang/Object;)Ljava/util/Optional;
-
-    .line 26
-    .line 27
-    .line 28
-    move-result-object p2
-
-    .line 29
-    invoke-virtual {p0}, Lcom/samsung/android/camera/core2/maker/MakerBase;->getEventHandler()Landroid/os/Handler;
-
-    .line 30
-    .line 31
-    .line 32
-    move-result-object v1
-
-    .line 33
-    invoke-virtual {p2, v1}, Ljava/util/Optional;->orElse(Ljava/lang/Object;)Ljava/lang/Object;
-
-    .line 34
-    .line 35
-    .line 36
-    move-result-object p2
-
-    .line 37
-    check-cast p2, Landroid/os/Handler;
-
-    .line 38
-    .line 39
-    invoke-static {v0, p1, p2}, Lcom/samsung/android/camera/core2/callback/helper/BufferCallbackForwarderHelper;->b(Lcom/samsung/android/camera/core2/callback/forwarder/BufferCallbackForwarder;Ljava/lang/Object;Landroid/os/Handler;)Lcom/samsung/android/camera/core2/callback/forwarder/BufferCallbackForwarder;
-
-    .line 40
-    .line 41
-    .line 42
-    move-result-object p2
-
-    .line 43
-    check-cast p2, Lcom/samsung/android/camera/core2/callback/forwarder/PreviewBufferCallbackForwarder;
-
-    .line 44
-    .line 45
-    iput-object p2, p0, Lcom/samsung/android/camera/core2/maker/MakerBase;->mMainPreviewCallbackForwarder:Lcom/samsung/android/camera/core2/callback/forwarder/PreviewBufferCallbackForwarder;
-
-    .line 46
-    .line 47
-    invoke-virtual {p0}, Lcom/samsung/android/camera/core2/maker/MakerBase;->getCamDeviceSessionState()Lcom/samsung/android/camera/core2/maker/MakerUtils$CamDeviceSessionState;
-
-    .line 48
-    .line 49
-    .line 50
-    move-result-object p2
-
-    .line 51
-    sget-object v0, Lcom/samsung/android/camera/core2/maker/MakerUtils$CamDeviceSessionState;->CONNECTED:Lcom/samsung/android/camera/core2/maker/MakerUtils$CamDeviceSessionState;
-
-    .line 52
-    .line 53
-    invoke-virtual {p2, v0}, Lcom/samsung/android/camera/core2/maker/MakerUtils$CamDeviceSessionState;->compareState(Lcom/samsung/android/camera/core2/maker/MakerUtils$CamDeviceSessionState;)Z
-
-    .line 54
-    .line 55
-    .line 56
-    move-result p2
-    :try_end_0
-    .catchall {:try_start_0 .. :try_end_0} :catchall_0
-
-    .line 57
+    # Extra YUV preview callback output is not part of the two-stream compatibility session.
     const/4 v0, 0x0
 
-    .line 58
-    const/4 v1, 0x1
-
-    .line 59
-    if-eqz p2, :cond_1
-
-    .line 60
-    .line 61
-    :try_start_1
-    iget-object p2, p0, Lcom/samsung/android/camera/core2/maker/MakerBase;->mMainPreviewCbStreamInfo:Lcom/samsung/android/camera/core2/container/PictureStreamInfo;
-
-    .line 62
-    .line 63
-    invoke-static {p2}, Ljava/util/Optional;->ofNullable(Ljava/lang/Object;)Ljava/util/Optional;
-
-    .line 64
-    .line 65
-    .line 66
-    move-result-object p2
-
-    .line 67
-    new-instance v2, Lcom/samsung/android/camera/core2/maker/L;
-
-    .line 68
-    .line 69
-    const/4 v3, 0x4
-
-    .line 70
-    invoke-direct {v2, v3}, Lcom/samsung/android/camera/core2/maker/L;-><init>(I)V
-
-    .line 71
-    .line 72
-    .line 73
-    invoke-virtual {p2, v2}, Ljava/util/Optional;->map(Ljava/util/function/Function;)Ljava/util/Optional;
-
-    .line 74
-    .line 75
-    .line 76
-    move-result-object p2
-
-    .line 77
-    invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
-
-    .line 78
-    .line 79
-    .line 80
-    move-result-object v2
-
-    .line 81
-    invoke-virtual {p2, v2}, Ljava/util/Optional;->orElse(Ljava/lang/Object;)Ljava/lang/Object;
-
-    .line 82
-    .line 83
-    .line 84
-    move-result-object p2
-
-    .line 85
-    check-cast p2, Ljava/lang/Integer;
-
-    .line 86
-    .line 87
-    invoke-virtual {p2}, Ljava/lang/Integer;->intValue()I
-
-    .line 88
-    .line 89
-    .line 90
-    move-result p2
-
-    .line 91
-    iget-object v2, p0, Lcom/samsung/android/camera/core2/maker/MakerBase;->mMainPreviewCallbackForwarder:Lcom/samsung/android/camera/core2/callback/forwarder/PreviewBufferCallbackForwarder;
-
-    .line 92
-    .line 93
-    sget-object v3, Lcom/samsung/android/camera/core2/maker/PhotoMakerBase;->PREVIEW_BUFFER_FORWARDER_MODE:Lcom/samsung/android/camera/core2/callbackutil/BufferForwarder$ForwardMode;
-
-    .line 94
-    .line 95
-    invoke-static {v2, p2, v3}, Lcom/samsung/android/camera/core2/callback/helper/BufferCallbackForwarderHelper;->a(Lcom/samsung/android/camera/core2/callback/forwarder/BufferCallbackForwarder;ILcom/samsung/android/camera/core2/callbackutil/BufferForwarder$ForwardMode;)V
-    :try_end_1
-    .catch Ljava/lang/IllegalArgumentException; {:try_start_1 .. :try_end_1} :catch_0
-    .catchall {:try_start_1 .. :try_end_1} :catchall_0
-
-    .line 96
-    .line 97
-    .line 98
-    :try_start_2
-    sget-object p2, Lcom/samsung/android/camera/core2/maker/MakerRepeatingModeManager;->REPEATING_KEY_MAIN_PREVIEW_CALLBACK:Lcom/samsung/android/camera/core2/maker/MakerRepeatingModeManager$RepeatingKey;
-
-    .line 99
-    .line 100
-    if-eqz p1, :cond_0
-
-    .line 101
-    .line 102
-    move v0, v1
-
-    .line 103
-    :cond_0
-    invoke-virtual {p0, p2, v0}, Lcom/samsung/android/camera/core2/maker/PhotoMakerBase;->applyRepeatingKey(Lcom/samsung/android/camera/core2/maker/MakerRepeatingModeManager$RepeatingKey;Z)I
-
-    .line 104
-    .line 105
-    .line 106
-    move-result p1
-    :try_end_2
-    .catchall {:try_start_2 .. :try_end_2} :catchall_0
-
-    .line 107
-    monitor-exit p0
-
-    .line 108
-    return p1
-
-    .line 109
-    :catchall_0
-    move-exception p1
-
-    .line 110
-    goto :goto_0
-
-    .line 111
-    :catch_0
-    move-exception p1
-
-    .line 112
-    :try_start_3
-    new-instance p2, Lcom/samsung/android/camera/core2/exception/InvalidOperationException;
-
-    .line 113
-    .line 114
-    const-string v0, "setMainPreviewCallback fail"
-
-    .line 115
-    .line 116
-    invoke-direct {p2, v0, p1}, Lcom/samsung/android/camera/core2/exception/InvalidOperationException;-><init>(Ljava/lang/String;Ljava/lang/Exception;)V
-
-    .line 117
-    .line 118
-    .line 119
-    throw p2
-
-    .line 120
-    :cond_1
-    sget-object p2, Lcom/samsung/android/camera/core2/maker/MakerRepeatingModeManager;->REPEATING_KEY_MAIN_PREVIEW_CALLBACK:Lcom/samsung/android/camera/core2/maker/MakerRepeatingModeManager$RepeatingKey;
-
-    .line 121
-    .line 122
-    if-eqz p1, :cond_2
-
-    .line 123
-    .line 124
-    move v0, v1
-
-    .line 125
-    :cond_2
-    invoke-virtual {p0, p2, v0}, Lcom/samsung/android/camera/core2/maker/PhotoMakerBase;->enableRepeatingKey(Lcom/samsung/android/camera/core2/maker/MakerRepeatingModeManager$RepeatingKey;Z)Z
-    :try_end_3
-    .catchall {:try_start_3 .. :try_end_3} :catchall_0
-
-    .line 126
-    .line 127
-    .line 128
-    monitor-exit p0
-
-    .line 129
-    const/4 p0, -0x1
-
-    .line 130
-    return p0
-
-    .line 131
-    :goto_0
-    :try_start_4
-    monitor-exit p0
-    :try_end_4
-    .catchall {:try_start_4 .. :try_end_4} :catchall_0
-
-    .line 132
-    throw p1
+    return v0
 .end method
 
 .method public setMirrorSurfaceUpdateRate(Lcom/samsung/android/camera/core2/container/FrameRate;)I
