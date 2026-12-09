@@ -1263,6 +1263,37 @@
 .method private synthetic lambda$setZoomLevel$3(ILcom/sec/android/app/camera/interfaces/CameraId;Lcom/sec/android/app/camera/engine/interfaces/Engine$MakerSettings;)Z
     .locals 4
 
+    # On non-Samsung Android 11+, use the standard Camera2 zoom-ratio
+    # request for sub-1x logical-camera zoom. Camera Pro uses this path
+    # instead of the Samsung-only vendor zoom key.
+    const/16 v0, 0x3e8
+    if-ge p1, v0, :normal_zoom_level
+    sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
+    const/16 v1, 0x1e
+    if-lt v0, v1, :normal_zoom_level
+    sget-object v0, Landroid/os/Build;->MANUFACTURER:Ljava/lang/String;
+    const-string v1, "samsung"
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
+    move-result v0
+    if-nez v0, :normal_zoom_level
+
+    int-to-float v0, p1
+    const/high16 v1, 0x447a0000    # 1000.0f
+    div-float/2addr v0, v1
+
+    sget-object v1, Landroid/hardware/camera2/CaptureRequest;->SCALER_CROP_REGION:Landroid/hardware/camera2/CaptureRequest$Key;
+    const/4 v2, 0x0
+    invoke-interface {p3, v1, v2}, Lcom/sec/android/app/camera/engine/interfaces/Engine$MakerSettings;->set(Landroid/hardware/camera2/CaptureRequest$Key;Ljava/lang/Object;)V
+
+    sget-object v1, Landroid/hardware/camera2/CaptureRequest;->CONTROL_ZOOM_RATIO:Landroid/hardware/camera2/CaptureRequest$Key;
+    invoke-static {v0}, Ljava/lang/Float;->valueOf(F)Ljava/lang/Float;
+    move-result-object v2
+    invoke-interface {p3, v1, v2}, Lcom/sec/android/app/camera/engine/interfaces/Engine$MakerSettings;->set(Landroid/hardware/camera2/CaptureRequest$Key;Ljava/lang/Object;)V
+
+    const/4 p0, 0x1
+    return p0
+
+    :normal_zoom_level
     .line 1
     iget-object v0, p0, Lcom/sec/android/app/camera/engine/ZoomController;->mEngine:Lcom/sec/android/app/camera/engine/CommonEngine;
 
