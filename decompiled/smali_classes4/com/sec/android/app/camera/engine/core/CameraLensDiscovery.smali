@@ -6,7 +6,7 @@
 .field private static sProbeComplete:Z
 
 .method public static findUltraWideCameraId(I)I
-    .locals 20
+    .locals 15
 
     sget-boolean v0, Lcom/sec/android/app/camera/engine/core/CameraLensDiscovery;->sProbeComplete:Z
     if-eqz v0, :start_probe
@@ -20,8 +20,8 @@
     move-result-object v1
     if-eqz v1, :return_uncached
 
-    const-string v2, "camera"
-    invoke-virtual {v1, v2}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+    const-string v3, "camera"
+    invoke-virtual {v1, v3}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
     move-result-object v2
     check-cast v2, Landroid/hardware/camera2/CameraManager;
     if-eqz v2, :return_uncached
@@ -87,75 +87,76 @@
     invoke-static {v9}, Lcom/sec/android/app/camera/engine/core/CameraLensDiscovery;->getEquivalentFocalLength(Landroid/hardware/camera2/CameraCharacteristics;)F
     move-result v10
     const/4 v11, 0x0
-    cmpg-float v12, v10, v11
-    if-lez v12, :cache_not_found
+    cmpg-float v11, v10, v11
+    if-lez v11, :cache_not_found
 
     const v12, 0x3f59999a    # 0.85f
-    mul-float v12, v10, v12
+    mul-float/2addr v12, v10
     const/high16 v13, 0x7f800000    # Float.POSITIVE_INFINITY
     const/4 v14, 0x0
-    const/4 v15, 0x0
-    array-length v16, v5
-    :candidate_loop
-    if-ge v14, v16, :candidate_done
-    invoke-interface {v5, v14}, Ljava/util/List;->get(I)Ljava/lang/Object;
+
+    invoke-interface {v5}, Ljava/util/List;->iterator()Ljava/util/Iterator;
     move-result-object v6
-    check-cast v6, Ljava/lang/String;
-
-    invoke-interface {v4, v6}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
+    :candidate_loop
+    invoke-interface {v6}, Ljava/util/Iterator;->hasNext()Z
     move-result v7
-    if-nez v7, :candidate_next
-    invoke-virtual {v6, v8}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    if-eqz v7, :candidate_done
+    invoke-interface {v6}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+    move-result-object v10
+    check-cast v10, Ljava/lang/String;
+
+    invoke-interface {v4, v10}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
     move-result v7
-    if-nez v7, :candidate_next
+    if-nez v7, :candidate_loop
+    invoke-virtual {v10, v8}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v7
+    if-nez v7, :candidate_loop
 
-    invoke-static {v2, v6}, Lcom/sec/android/app/camera/engine/core/CameraLensDiscovery;->getCharacteristics(Landroid/hardware/camera2/CameraManager;Ljava/lang/String;)Landroid/hardware/camera2/CameraCharacteristics;
-    move-result-object v7
-    if-eqz v7, :candidate_next
-
-    sget-object v9, Landroid/hardware/camera2/CameraCharacteristics;->LENS_FACING:Landroid/hardware/camera2/CameraCharacteristics$Key;
-    invoke-virtual {v7, v9}, Landroid/hardware/camera2/CameraCharacteristics;->get(Landroid/hardware/camera2/CameraCharacteristics$Key;)Ljava/lang/Object;
+    invoke-static {v2, v10}, Lcom/sec/android/app/camera/engine/core/CameraLensDiscovery;->getCharacteristics(Landroid/hardware/camera2/CameraManager;Ljava/lang/String;)Landroid/hardware/camera2/CameraCharacteristics;
     move-result-object v9
-    check-cast v9, Ljava/lang/Integer;
-    if-eqz v9, :candidate_next
-    invoke-virtual {v9}, Ljava/lang/Integer;->intValue()I
-    move-result v9
-    const/4 v11, 0x1
-    if-ne v9, v11, :candidate_next
+    if-eqz v9, :candidate_loop
 
-    sget-object v9, Landroid/hardware/camera2/CameraCharacteristics;->REQUEST_AVAILABLE_CAPABILITIES:Landroid/hardware/camera2/CameraCharacteristics$Key;
-    invoke-virtual {v7, v9}, Landroid/hardware/camera2/CameraCharacteristics;->get(Landroid/hardware/camera2/CameraCharacteristics$Key;)Ljava/lang/Object;
-    move-result-object v9
-    check-cast v9, [I
-    if-eqz v9, :candidate_next
-    const/4 v11, 0x0
-    invoke-static {v9, v11}, Lcom/sec/android/app/camera/engine/core/CameraLensDiscovery;->containsCapability([II)Z
-    move-result v9
-    if-eqz v9, :candidate_next
+    sget-object v11, Landroid/hardware/camera2/CameraCharacteristics;->LENS_FACING:Landroid/hardware/camera2/CameraCharacteristics$Key;
+    invoke-virtual {v9, v11}, Landroid/hardware/camera2/CameraCharacteristics;->get(Landroid/hardware/camera2/CameraCharacteristics$Key;)Ljava/lang/Object;
+    move-result-object v11
+    check-cast v11, Ljava/lang/Integer;
+    if-eqz v11, :candidate_loop
+    invoke-virtual {v11}, Ljava/lang/Integer;->intValue()I
+    move-result v11
+    const/4 v7, 0x1
+    if-ne v11, v7, :candidate_loop
 
-    invoke-static {v7}, Lcom/sec/android/app/camera/engine/core/CameraLensDiscovery;->getEquivalentFocalLength(Landroid/hardware/camera2/CameraCharacteristics;)F
-    move-result v9
-    cmpg-float v11, v9, v12
-    if-ltz v11, :candidate_next
-    cmpg-float v11, v9, v13
-    if-ltz v11, :candidate_next
-    move v13, v9
-    move-object v15, v6
+    sget-object v11, Landroid/hardware/camera2/CameraCharacteristics;->REQUEST_AVAILABLE_CAPABILITIES:Landroid/hardware/camera2/CameraCharacteristics$Key;
+    invoke-virtual {v9, v11}, Landroid/hardware/camera2/CameraCharacteristics;->get(Landroid/hardware/camera2/CameraCharacteristics$Key;)Ljava/lang/Object;
+    move-result-object v11
+    check-cast v11, [I
+    if-eqz v11, :candidate_loop
+    const/4 v7, 0x0
+    invoke-static {v11, v7}, Lcom/sec/android/app/camera/engine/core/CameraLensDiscovery;->containsCapability([II)Z
+    move-result v7
+    if-eqz v7, :candidate_loop
 
-    :candidate_next
-    add-int/lit8 v14, v14, 0x1
+    move-object v11, v10
+    invoke-static {v9}, Lcom/sec/android/app/camera/engine/core/CameraLensDiscovery;->getEquivalentFocalLength(Landroid/hardware/camera2/CameraCharacteristics;)F
+    move-result v10
+    cmpg-float v7, v10, v12
+    if-ltz v7, :candidate_loop
+    cmpg-float v7, v10, v13
+    if-ltz v7, :candidate_loop
+    move v13, v10
+    move-object v14, v11
     goto :candidate_loop
 
     :candidate_done
-    if-eqz v15, :cache_not_found
-    invoke-static {v15}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
+    if-eqz v14, :cache_not_found
+    invoke-static {v14}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
     move-result v0
     const-string v1, "CameraLensDiscovery"
     new-instance v2, Ljava/lang/StringBuilder;
     invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
     const-string v3, "Detected standalone ultra-wide camera ID="
     invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-    invoke-virtual {v2, v15}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v2, v14}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
     const-string v3, " main="
     invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
     invoke-virtual {v2, p0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
