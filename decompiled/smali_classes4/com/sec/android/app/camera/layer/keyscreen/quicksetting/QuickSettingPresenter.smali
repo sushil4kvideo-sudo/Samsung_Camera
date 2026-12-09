@@ -10889,6 +10889,21 @@
     .line 10
     xor-int/2addr v1, v2
 
+    # Keep recording-mode quick settings on the rounded drawable instead of the rectangular partial-blur overlay.
+    iget-object v3, p0, Lcom/sec/android/app/camera/layer/keyscreen/quicksetting/QuickSettingPresenter;->mCameraContext:Lcom/sec/android/app/camera/interfaces/CameraContext;
+
+    invoke-interface {v3}, Lcom/sec/android/app/camera/interfaces/CameraContext;->getShootingModeFeature()Lcom/sec/android/app/camera/interfaces/ShootingModeFeature;
+
+    move-result-object v3
+
+    invoke-interface {v3}, Lcom/sec/android/app/camera/interfaces/ShootingModeFeature;->isRecordingMode()Z
+
+    move-result v3
+
+    if-eqz v3, :cond_keep_video_rounded_background
+    const/4 v1, 0x0
+    :cond_keep_video_rounded_background
+
     .line 11
     iget-object p0, p0, Lcom/sec/android/app/camera/layer/keyscreen/quicksetting/QuickSettingPresenter;->mCameraContext:Lcom/sec/android/app/camera/interfaces/CameraContext;
 
@@ -11288,10 +11303,21 @@
 .end method
 
 .method public onStartPreviewCompleted()V
-    .locals 2
+    .locals 3
 
     .line 1
     iget-object v0, p0, Lcom/sec/android/app/camera/layer/keyscreen/quicksetting/QuickSettingPresenter;->mView:Lcom/sec/android/app/camera/layer/keyscreen/quicksetting/QuickSettingContract$View;
+
+    # Capture recording mode before p0 is reused for the anamorphic-lens setting value.
+    iget-object v2, p0, Lcom/sec/android/app/camera/layer/keyscreen/quicksetting/QuickSettingPresenter;->mCameraContext:Lcom/sec/android/app/camera/interfaces/CameraContext;
+
+    invoke-interface {v2}, Lcom/sec/android/app/camera/interfaces/CameraContext;->getShootingModeFeature()Lcom/sec/android/app/camera/interfaces/ShootingModeFeature;
+
+    move-result-object v2
+
+    invoke-interface {v2}, Lcom/sec/android/app/camera/interfaces/ShootingModeFeature;->isRecordingMode()Z
+
+    move-result v2
 
     .line 2
     .line 3
@@ -11337,6 +11363,9 @@
 
     .line 21
     :goto_0
+    if-eqz v2, :cond_recording_background_ready
+    const/4 v1, 0x0
+    :cond_recording_background_ready
     invoke-interface {v0, v1, p0}, Lcom/sec/android/app/camera/layer/keyscreen/quicksetting/QuickSettingContract$View;->updateQuickSettingListBackground(ZZ)V
 
     .line 22
