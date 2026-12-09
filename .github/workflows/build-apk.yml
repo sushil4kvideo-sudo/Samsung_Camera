@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -30,11 +30,32 @@ jobs:
           packages: 'platform-tools'
       - name: Install Android platform
         run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+      - name: Generate Gradle Wrapper
+        run: gradle wrapper --gradle-version 9.6.0 --distribution-type bin
+      - name: Add Gradle Wrapper to repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gradlew gradlew.bat gradle/wrapper/
+          if ! git diff --cached --quiet; then
+            git commit -m "Add Gradle wrapper for Android Studio"
+            git push origin HEAD:main
+          fi
       - name: Build debug APK
-        run: gradle --no-daemon :app:assembleDebug
-      - name: Upload APK
+        run: ./gradlew --no-daemon :app:assembleDebug
+      - name: Package Android Studio project
+        run: |
+          zip -qr simple-camera-android-studio-project.zip . \
+            -x ".git/*" ".gradle/*" "build/*" "app/build/*" "simple-camera-android-studio-project.zip"
+      - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: simple-camera-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+      - name: Upload Android Studio source project
+        uses: actions/upload-artifact@v4
+        with:
+          name: simple-camera-android-studio-project
+          path: simple-camera-android-studio-project.zip
           if-no-files-found: error
