@@ -2,8 +2,12 @@ name: Build Simple Camera APK
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - fix/rear-photo-jpeg-resolution
+      - fix/ultrawide-logical-lens-detection
   pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
