@@ -141,18 +141,18 @@
 
     .line 44
     :pswitch_5
-    sget-object p0, LO1/d;->SUPPORT_BACK_WIDE_CAMERA:LO1/d;
-
-    .line 45
-    .line 46
-    invoke-static {p0}, LC/e;->V(LO1/d;)Z
-
-    .line 47
-    .line 48
-    .line 49
+    # Only expose the wide-lens shortcut when Camera2 discovery finds a real rear ultra-wide.
+    sget-object p0, LO1/j;->BACK_NORMAL_CAMERA_ID:LO1/j;
+    invoke-static {p0}, LC/e;->R(LO1/j;)I
     move-result p0
-
-    .line 50
+    invoke-static {p0}, Lcom/sec/android/app/camera/engine/core/CameraLensDiscovery;->findUltraWideCameraId(I)I
+    move-result p0
+    const/4 p1, -0x1
+    if-ne p0, p1, :photo_wide_detected
+    const/4 p0, 0x0
+    return p0
+    :photo_wide_detected
+    const/4 p0, 0x1
     return p0
 
     .line 51
@@ -452,13 +452,14 @@
     if-eqz v1, :cond_4
 
     .line 15
-    sget-object v1, LO1/d;->SUPPORT_BACK_WIDE_CAMERA:LO1/d;
-
-    invoke-static {v1}, LC/e;->V(LO1/d;)Z
-
+    # Probe the real rear ultra-wide instead of relying on a Samsung-only feature flag.
+    sget-object v1, LO1/j;->BACK_NORMAL_CAMERA_ID:LO1/j;
+    invoke-static {v1}, LC/e;->R(LO1/j;)I
     move-result v1
-
-    if-eqz v1, :cond_2
+    invoke-static {v1}, Lcom/sec/android/app/camera/engine/core/CameraLensDiscovery;->findUltraWideCameraId(I)I
+    move-result v1
+    const/4 v4, -0x1
+    if-eq v1, v4, :cond_2
 
     iget-object v1, p0, Lcom/sec/android/app/camera/shootingmode/common/zoom/ShootingModeZoomController;->mCameraSettings:Lcom/sec/android/app/camera/interfaces/CameraSettings;
 
