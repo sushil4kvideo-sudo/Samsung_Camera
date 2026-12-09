@@ -236,7 +236,7 @@
 .end method
 
 .method private static containsCapability([II)Z
-    .locals 2
+    .locals 3
     if-eqz p0, :not_found
     const/4 v0, 0x0
     array-length v1, p0
