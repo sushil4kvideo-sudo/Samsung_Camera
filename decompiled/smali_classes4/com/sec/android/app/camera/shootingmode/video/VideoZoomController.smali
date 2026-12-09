@@ -66,173 +66,76 @@
 .method private checkValidZoomLens(Lcom/sec/android/app/camera/interfaces/CommandId;)Z
     .locals 0
 
-    .line 1
     sget-object p0, Lcom/sec/android/app/camera/shootingmode/video/VideoZoomController$1;->$SwitchMap$com$sec$android$app$camera$interfaces$CommandId:[I
-
-    .line 2
-    .line 3
     invoke-virtual {p1}, Ljava/lang/Enum;->ordinal()I
-
-    .line 4
-    .line 5
-    .line 6
     move-result p1
-
-    .line 7
     aget p0, p0, p1
-
-    .line 8
-    .line 9
     const/4 p1, 0x1
-
-    .line 10
     packed-switch p0, :pswitch_data_0
-
-    .line 11
-    .line 12
-    .line 13
     return p1
 
-    .line 14
     :pswitch_0
     sget-object p0, LO1/d;->SUPPORT_VIDEO_AUTO_FRAMING_MULTI_LENS:LO1/d;
-
-    .line 15
-    .line 16
     invoke-static {p0}, LC/e;->V(LO1/d;)Z
-
-    .line 17
-    .line 18
-    .line 19
     move-result p0
-
-    .line 20
     return p0
 
-    .line 21
     :pswitch_1
     sget-object p0, LO1/d;->SUPPORT_CAMERA_ASSISTANT_CROP_ZOOM_X10:LO1/d;
-
-    .line 22
-    .line 23
     invoke-static {p0}, LC/e;->V(LO1/d;)Z
-
-    .line 24
-    .line 25
-    .line 26
     move-result p0
-
-    .line 27
     return p0
 
-    .line 28
     :pswitch_2
     sget-object p0, LO1/d;->SUPPORT_VIDEO_AUTO_FRAMING_MULTI_LENS:LO1/d;
-
-    .line 29
-    .line 30
     invoke-static {p0}, LC/e;->V(LO1/d;)Z
-
-    .line 31
-    .line 32
-    .line 33
     move-result p0
-
-    .line 34
     return p0
 
-    .line 35
     :pswitch_3
     sget-object p0, LO1/d;->SUPPORT_BACK_SECOND_TELE_CAMERA:LO1/d;
-
-    .line 36
-    .line 37
     invoke-static {p0}, LC/e;->V(LO1/d;)Z
-
-    .line 38
-    .line 39
-    .line 40
     move-result p0
-
-    .line 41
     return p0
 
-    .line 42
     :pswitch_4
     sget-object p0, LO1/d;->SUPPORT_BACK_TELE_CAMERA:LO1/d;
-
-    .line 43
-    .line 44
     invoke-static {p0}, LC/e;->V(LO1/d;)Z
-
-    .line 45
-    .line 46
-    .line 47
     move-result p0
-
-    .line 48
     return p0
 
-    .line 49
     :pswitch_5
-    sget-object p0, LO1/d;->SUPPORT_BACK_WIDE_CAMERA:LO1/d;
-
-    .line 50
-    .line 51
-    invoke-static {p0}, LC/e;->V(LO1/d;)Z
-
-    .line 52
-    .line 53
-    .line 54
+    # Auto-framing wide shortcut requires the mode feature and a detected real wide lens.
+    sget-object p0, LO1/j;->BACK_NORMAL_CAMERA_ID:LO1/j;
+    invoke-static {p0}, LC/e;->R(LO1/j;)I
     move-result p0
-
-    .line 55
-    if-eqz p0, :cond_0
-
-    .line 56
-    .line 57
-    sget-object p0, LO1/d;->SUPPORT_VIDEO_AUTO_FRAMING_MULTI_LENS:LO1/d;
-
-    .line 58
-    .line 59
-    invoke-static {p0}, LC/e;->V(LO1/d;)Z
-
-    .line 60
-    .line 61
-    .line 62
+    invoke-static {p0}, Lcom/sec/android/app/camera/engine/core/CameraLensDiscovery;->findUltraWideCameraId(I)I
     move-result p0
-
-    .line 63
-    if-eqz p0, :cond_0
-
-    .line 64
-    .line 65
-    return p1
-
-    .line 66
-    :cond_0
+    const/4 p1, -0x1
+    if-ne p0, p1, :video_auto_wide_detected
     const/4 p0, 0x0
-
-    .line 67
     return p0
-
-    .line 68
-    :pswitch_6
-    sget-object p0, LO1/d;->SUPPORT_BACK_WIDE_CAMERA:LO1/d;
-
-    .line 69
-    .line 70
+    :video_auto_wide_detected
+    sget-object p0, LO1/d;->SUPPORT_VIDEO_AUTO_FRAMING_MULTI_LENS:LO1/d;
     invoke-static {p0}, LC/e;->V(LO1/d;)Z
-
-    .line 71
-    .line 72
-    .line 73
     move-result p0
-
-    .line 74
     return p0
 
-    .line 75
+    :pswitch_6
+    # Ordinary wide-lens shortcut must map to an actual discovered Camera2 lens.
+    sget-object p0, LO1/j;->BACK_NORMAL_CAMERA_ID:LO1/j;
+    invoke-static {p0}, LC/e;->R(LO1/j;)I
+    move-result p0
+    invoke-static {p0}, Lcom/sec/android/app/camera/engine/core/CameraLensDiscovery;->findUltraWideCameraId(I)I
+    move-result p0
+    const/4 p1, -0x1
+    if-ne p0, p1, :video_wide_detected
+    const/4 p0, 0x0
+    return p0
+    :video_wide_detected
+    const/4 p0, 0x1
+    return p0
+
     :pswitch_data_0
     .packed-switch 0x1
         :pswitch_6
@@ -929,53 +832,38 @@
 .end method
 
 .method private isPhysicalZoomAvailable()Z
-    .locals 2
+    .locals 3
 
-    .line 1
     iget-object v0, p0, Lcom/sec/android/app/camera/shootingmode/common/zoom/ShootingModeZoomController;->mCameraSettings:Lcom/sec/android/app/camera/interfaces/CameraSettings;
-
-    .line 2
-    .line 3
     invoke-interface {v0}, Lcom/sec/android/app/camera/interfaces/CameraSettings;->getCameraFacing()I
-
-    .line 4
-    .line 5
-    .line 6
     move-result v0
+    if-nez v0, :physical_wide_unavailable
 
-    .line 7
-    iget-object p0, p0, Lcom/sec/android/app/camera/shootingmode/common/zoom/ShootingModeZoomController;->mCameraSettings:Lcom/sec/android/app/camera/interfaces/CameraSettings;
+    # Never advertise the wide lens unless Camera2 discovery finds a real rear camera.
+    sget-object v0, LO1/j;->BACK_NORMAL_CAMERA_ID:LO1/j;
+    invoke-static {v0}, LC/e;->R(LO1/j;)I
+    move-result v0
+    invoke-static {v0}, Lcom/sec/android/app/camera/engine/core/CameraLensDiscovery;->findUltraWideCameraId(I)I
+    move-result v0
+    const/4 v1, -0x1
+    if-ne v0, v1, :physical_wide_check_resolution
+    goto :physical_wide_unavailable
 
-    .line 8
-    .line 9
+    :physical_wide_check_resolution
+    iget-object v0, p0, Lcom/sec/android/app/camera/shootingmode/common/zoom/ShootingModeZoomController;->mCameraSettings:Lcom/sec/android/app/camera/interfaces/CameraSettings;
     sget-object v1, Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;->CAMCORDER_RESOLUTION:Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
+    invoke-interface {v0, v1}, Lcom/sec/android/app/camera/interfaces/CameraSettings;->get(Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;)I
+    move-result v0
+    sget-object v1, Lcom/sec/android/app/camera/interfaces/CameraId;->BACK_WIDE:Lcom/sec/android/app/camera/interfaces/CameraId;
+    invoke-virtual {p0, v0, v1}, Lcom/sec/android/app/camera/shootingmode/common/zoom/ShootingModeZoomController;->isVideoResolutionSupported(ILcom/sec/android/app/camera/interfaces/CameraId;)Z
+    move-result v0
+    if-eqz v0, :physical_wide_unavailable
 
-    .line 10
-    .line 11
-    invoke-interface {p0, v1}, Lcom/sec/android/app/camera/interfaces/CameraSettings;->get(Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;)I
+    const/4 p0, 0x1
+    return p0
 
-    .line 12
-    .line 13
-    .line 14
-    move-result p0
-
-    .line 15
-    invoke-static {p0}, Lcom/sec/android/app/camera/interfaces/Resolution;->getResolution(I)Lcom/sec/android/app/camera/interfaces/Resolution;
-
-    .line 16
-    .line 17
-    .line 18
-    move-result-object p0
-
-    .line 19
-    invoke-static {v0, p0}, Lcom/sec/android/app/camera/util/CameraResolution;->getCamcorderPhysicalZoomRecordingAvailableFeature(ILcom/sec/android/app/camera/interfaces/Resolution;)Z
-
-    .line 20
-    .line 21
-    .line 22
-    move-result p0
-
-    .line 23
+    :physical_wide_unavailable
+    const/4 p0, 0x0
     return p0
 .end method
 
@@ -1381,7 +1269,7 @@
     move-result v0
 
     .line 5
-    if-nez v0, :cond_5
+    if-nez v0, :cond_0
 
     .line 6
     .line 7
@@ -1397,7 +1285,7 @@
 
     .line 12
     .line 13
-    goto/16 :goto_2
+    goto/16 :cond_0
 
     .line 14
     .line 15
@@ -1557,22 +1445,15 @@
     .line 92
     .line 93
     :cond_1
-    sget-object v1, LO1/d;->SUPPORT_BACK_WIDE_CAMERA:LO1/d;
-
-    .line 94
-    .line 95
-    invoke-static {v1}, LC/e;->V(LO1/d;)Z
-
-    .line 96
-    .line 97
-    .line 98
+    # Resolve the live ultra-wide camera ID instead of using the Samsung-only support flag.
+    sget-object v1, LO1/j;->BACK_NORMAL_CAMERA_ID:LO1/j;
+    invoke-static {v1}, LC/e;->R(LO1/j;)I
     move-result v1
-
-    .line 99
+    invoke-static {v1}, Lcom/sec/android/app/camera/engine/core/CameraLensDiscovery;->findUltraWideCameraId(I)I
+    move-result v1
+    const/4 v5, -0x1
     const/4 v2, 0x0
-
-    .line 100
-    if-eqz v1, :cond_2
+    if-eq v1, v5, :cond_2
 
     .line 101
     .line 102
