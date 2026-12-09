@@ -3216,7 +3216,7 @@
 .end method
 
 .method private getSubItemList(Lcom/sec/android/app/camera/interfaces/CommandId;)Ljava/util/List;
-    .locals 9
+    .locals 14
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
@@ -3245,7 +3245,37 @@
     .line 9
     move-result-object v1
 
-    .line 10
+    # Dynamically filter only the rear Photo size menus using the active camera's
+    # Camera2 JPEG outputs. Pro, Portrait, video and front menus are untouched.
+    const/4 v9, 0x0
+    sget-object v10, Lcom/sec/android/app/camera/interfaces/CommandId;->BACK_CAMERA_PICTURE_SIZE_MENU:Lcom/sec/android/app/camera/interfaces/CommandId;
+    if-ne p1, v10, :check_back_photo_medium_menu
+    const/4 v9, 0x1
+    goto :check_back_photo_menu_facing
+
+    :check_back_photo_medium_menu
+    sget-object v10, Lcom/sec/android/app/camera/interfaces/CommandId;->BACK_CAMERA_PICTURE_SIZE_WITH_MEDIUM_MENU:Lcom/sec/android/app/camera/interfaces/CommandId;
+    if-ne p1, v10, :check_back_photo_toggle_menu
+    const/4 v9, 0x1
+    goto :check_back_photo_menu_facing
+
+    :check_back_photo_toggle_menu
+    sget-object v10, Lcom/sec/android/app/camera/interfaces/CommandId;->BACK_CAMERA_PICTURE_SIZE_TOGGLE_MENU:Lcom/sec/android/app/camera/interfaces/CommandId;
+    if-ne p1, v10, :check_back_photo_menu_facing
+    const/4 v9, 0x1
+
+    :check_back_photo_menu_facing
+    if-eqz v9, :back_photo_menu_filter_ready
+    iget-object v10, p0, Lcom/sec/android/app/camera/layer/keyscreen/quicksetting/QuickSettingPresenter;->mCameraContext:Lcom/sec/android/app/camera/interfaces/CameraContext;
+    invoke-interface {v10}, Lcom/sec/android/app/camera/interfaces/CameraContext;->getCameraSettings()Lcom/sec/android/app/camera/interfaces/CameraSettings;
+    move-result-object v10
+    invoke-interface {v10}, Lcom/sec/android/app/camera/interfaces/CameraSettings;->getCameraFacing()I
+    move-result v10
+    const/4 v11, 0x1
+    if-ne v10, v11, :back_photo_menu_filter_ready
+    goto :back_photo_menu_filter_ready
+
+    :back_photo_menu_filter_ready
     const/4 v2, 0x0
 
     .line 11
@@ -3284,7 +3314,33 @@
     .line 27
     move-result v5
 
-    .line 28
+    # Check if this nominal bucket has a real JPEG output in the selected ratio.
+    if-eqz v9, :build_photo_size_item
+    iget-object v10, p0, Lcom/sec/android/app/camera/layer/keyscreen/quicksetting/QuickSettingPresenter;->mCameraContext:Lcom/sec/android/app/camera/interfaces/CameraContext;
+    invoke-interface {v10}, Lcom/sec/android/app/camera/interfaces/CameraContext;->getCameraSettings()Lcom/sec/android/app/camera/interfaces/CameraSettings;
+    move-result-object v10
+    sget-object v11, Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;->BACK_CAMERA_PICTURE_RATIO:Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;
+    invoke-interface {v10, v11}, Lcom/sec/android/app/camera/interfaces/CameraSettings;->get(Lcom/sec/android/app/camera/interfaces/CameraSettings$Key;)I
+    move-result v11
+
+    invoke-static {v5, v11}, Lcom/sec/android/app/camera/util/CameraResolution;->getBackPictureResolution(II)I
+    move-result v11
+    invoke-static {v11}, Lcom/sec/android/app/camera/interfaces/Resolution;->getResolution(I)Lcom/sec/android/app/camera/interfaces/Resolution;
+    move-result-object v11
+    invoke-static {v11}, Lcom/sec/android/app/camera/util/CameraResolution;->getSize(Lcom/sec/android/app/camera/interfaces/Resolution;)Landroid/util/Size;
+    move-result-object v11
+
+    iget-object v12, p0, Lcom/sec/android/app/camera/layer/keyscreen/quicksetting/QuickSettingPresenter;->mEngine:Lcom/sec/android/app/camera/engine/interfaces/Engine;
+    invoke-interface {v12}, Lcom/sec/android/app/camera/engine/interfaces/Engine;->getCapability()Lcom/sec/android/app/camera/engine/interfaces/Capability;
+    move-result-object v12
+    instance-of v13, v12, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;
+    if-eqz v13, :build_photo_size_item
+    check-cast v12, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;
+    invoke-virtual {v12, v11}, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;->isPhotoJpegSizeAvailable(Landroid/util/Size;)Z
+    move-result v12
+    if-eqz v12, :skip_unsupported_photo_size_item
+
+    :build_photo_size_item
     new-instance v6, Li3/p;
 
     .line 29
@@ -3350,6 +3406,7 @@
     .line 57
     .line 58
     .line 59
+    :skip_unsupported_photo_size_item
     add-int/lit8 v3, v3, 0x1
 
     .line 60
