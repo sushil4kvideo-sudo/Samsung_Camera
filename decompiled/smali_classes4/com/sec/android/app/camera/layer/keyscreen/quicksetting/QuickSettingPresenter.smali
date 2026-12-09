@@ -3240,7 +3240,7 @@
 .end method
 
 .method private getSubItemList(Lcom/sec/android/app/camera/interfaces/CommandId;)Ljava/util/List;
-    .locals 15
+    .locals 14
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
@@ -3354,7 +3354,7 @@
 
     invoke-static {v5, v11}, Lcom/sec/android/app/camera/util/CameraResolution;->getBackPictureResolution(II)I
     move-result v11
-    move v14, v11
+    move v8, v11
     invoke-static {v11}, Lcom/sec/android/app/camera/interfaces/Resolution;->getResolution(I)Lcom/sec/android/app/camera/interfaces/Resolution;
     move-result-object v11
     invoke-static {v11}, Lcom/sec/android/app/camera/util/CameraResolution;->getSize(Lcom/sec/android/app/camera/interfaces/Resolution;)Landroid/util/Size;
@@ -3374,7 +3374,7 @@
     invoke-virtual {v13, v11}, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;->getLargestPhotoJpegPictureSize(Landroid/util/Size;)Landroid/util/Size;
     move-result-object v12
     if-eqz v12, :skip_unsupported_photo_size_item
-    invoke-static {v14, v12}, Lcom/sec/android/app/camera/interfaces/Resolution;->setRuntimeSizeOverride(ILandroid/util/Size;)V
+    invoke-static {v8, v12}, Lcom/sec/android/app/camera/interfaces/Resolution;->setRuntimeSizeOverride(ILandroid/util/Size;)V
 
     :build_photo_size_item
     new-instance v6, Li3/p;
