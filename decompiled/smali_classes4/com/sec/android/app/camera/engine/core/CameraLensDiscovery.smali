@@ -53,6 +53,11 @@
     goto :physical_ids_loop
 
     :physical_ids_done
+    # Prefer the logical parent when it exposes an actual sub-1x zoom range.
+    # Physical child IDs cannot be passed to CameraManager.openCamera().
+    invoke-static {v2, v3}, Lcom/sec/android/app/camera/engine/core/CameraLensDiscovery;->findLogicalCameraParentId(Landroid/hardware/camera2/CameraManager;[Ljava/lang/String;)I
+    move-result v0
+
     new-instance v5, Ljava/util/ArrayList;
     invoke-direct {v5}, Ljava/util/ArrayList;-><init>()V
     array-length v7, v3
@@ -148,7 +153,7 @@
     goto :candidate_loop
 
     :candidate_done
-    if-eqz v14, :cache_not_found
+    if-eqz v14, :cache_logical_parent
     invoke-static {v14}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
     move-result v0
     const-string v1, "CameraLensDiscovery"
@@ -162,6 +167,14 @@
     invoke-virtual {v2, p0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
     invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
     move-result-object v2
+    invoke-static {v1, v2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+    goto :cache_result
+
+    :cache_logical_parent
+    const/4 v1, -0x1
+    if-eq v0, v1, :cache_not_found
+    const-string v1, "CameraLensDiscovery"
+    const-string v2, "Using logical parent with Camera2 sub-1x zoom support"
     invoke-static {v1, v2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
     :cache_result
@@ -252,5 +265,81 @@
     goto :loop
     :not_found
     const/4 v0, 0x0
+    return v0
+.end method
+
+.method private static findLogicalCameraParentId(Landroid/hardware/camera2/CameraManager;[Ljava/lang/String;)I
+    .locals 10
+
+    sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
+    const/16 v1, 0x1e
+    if-lt v0, v1, :logical_not_found
+
+    const/4 v0, 0x0
+    array-length v1, p1
+    :logical_parent_loop
+    if-ge v0, v1, :logical_not_found
+
+    aget-object v2, p1, v0
+    invoke-static {p0, v2}, Lcom/sec/android/app/camera/engine/core/CameraLensDiscovery;->getCharacteristics(Landroid/hardware/camera2/CameraManager;Ljava/lang/String;)Landroid/hardware/camera2/CameraCharacteristics;
+    move-result-object v3
+    if-eqz v3, :logical_parent_next
+
+    sget-object v4, Landroid/hardware/camera2/CameraCharacteristics;->LENS_FACING:Landroid/hardware/camera2/CameraCharacteristics$Key;
+    invoke-virtual {v3, v4}, Landroid/hardware/camera2/CameraCharacteristics;->get(Landroid/hardware/camera2/CameraCharacteristics$Key;)Ljava/lang/Object;
+    move-result-object v4
+    check-cast v4, Ljava/lang/Integer;
+    if-eqz v4, :logical_parent_next
+    invoke-virtual {v4}, Ljava/lang/Integer;->intValue()I
+    move-result v4
+    const/4 v5, 0x1
+    if-ne v4, v5, :logical_parent_next
+
+    sget-object v4, Landroid/hardware/camera2/CameraCharacteristics;->REQUEST_AVAILABLE_CAPABILITIES:Landroid/hardware/camera2/CameraCharacteristics$Key;
+    invoke-virtual {v3, v4}, Landroid/hardware/camera2/CameraCharacteristics;->get(Landroid/hardware/camera2/CameraCharacteristics$Key;)Ljava/lang/Object;
+    move-result-object v4
+    check-cast v4, [I
+    if-eqz v4, :logical_parent_next
+    const/16 v5, 0xb
+    invoke-static {v4, v5}, Lcom/sec/android/app/camera/engine/core/CameraLensDiscovery;->containsCapability([II)Z
+    move-result v4
+    if-eqz v4, :logical_parent_next
+
+    invoke-virtual {v3}, Landroid/hardware/camera2/CameraCharacteristics;->getPhysicalCameraIds()Ljava/util/Set;
+    move-result-object v4
+    if-eqz v4, :logical_parent_next
+    invoke-interface {v4}, Ljava/util/Set;->size()I
+    move-result v4
+    const/4 v5, 0x2
+    if-lt v4, v5, :logical_parent_next
+
+    sget-object v4, Landroid/hardware/camera2/CameraCharacteristics;->CONTROL_ZOOM_RATIO_RANGE:Landroid/hardware/camera2/CameraCharacteristics$Key;
+    invoke-virtual {v3, v4}, Landroid/hardware/camera2/CameraCharacteristics;->get(Landroid/hardware/camera2/CameraCharacteristics$Key;)Ljava/lang/Object;
+    move-result-object v4
+    check-cast v4, Landroid/util/Range;
+    if-eqz v4, :logical_parent_next
+    invoke-virtual {v4}, Landroid/util/Range;->getLower()Ljava/lang/Comparable;
+    move-result-object v4
+    check-cast v4, Ljava/lang/Float;
+    if-eqz v4, :logical_parent_next
+    invoke-virtual {v4}, Ljava/lang/Float;->floatValue()F
+    move-result v4
+    const/high16 v5, 0x3f800000    # 1.0f
+    cmpl-float v6, v4, v5
+    if-gez v6, :logical_parent_next
+
+    :try_start_parent_parse
+    invoke-static {v2}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
+    move-result v0
+    return v0
+    :try_end_parent_parse
+    .catch Ljava/lang/NumberFormatException; {:try_start_parent_parse .. :try_end_parent_parse} :logical_parent_next
+
+    :logical_parent_next
+    add-int/lit8 v0, v0, 0x1
+    goto :logical_parent_loop
+
+    :logical_not_found
+    const/4 v0, -0x1
     return v0
 .end method
