@@ -9257,6 +9257,34 @@
     return v0
 
     :cond_diagnostics_not_selected
+    const-string v0, "open_lens_diagnostics"
+    invoke-virtual {v0, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v0
+    if-eqz v0, :cond_lens_diagnostics_not_selected
+
+    invoke-static {}, Lcom/sec/android/app/camera/engine/core/CameraLensDiscovery;->getCameraReport()Ljava/lang/String;
+    move-result-object v0
+
+    new-instance v1, Landroidx/appcompat/app/AlertDialog$Builder;
+    invoke-virtual {p0}, Landroidx/fragment/app/Fragment;->requireContext()Landroid/content/Context;
+    move-result-object v2
+    invoke-direct {v1, v2}, Landroidx/appcompat/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V
+
+    const-string v2, "Camera and Lens Information"
+    invoke-virtual {v1, v2}, Landroidx/appcompat/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroidx/appcompat/app/AlertDialog$Builder;
+    move-result-object v1
+    invoke-virtual {v1, v0}, Landroidx/appcompat/app/AlertDialog$Builder;->setMessage(Ljava/lang/CharSequence;)Landroidx/appcompat/app/AlertDialog$Builder;
+    move-result-object v1
+    const-string v2, "Close"
+    const/4 v3, 0x0
+    invoke-virtual {v1, v2, v3}, Landroidx/appcompat/app/AlertDialog$Builder;->setPositiveButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroidx/appcompat/app/AlertDialog$Builder;
+    move-result-object v1
+    invoke-virtual {v1}, Landroidx/appcompat/app/AlertDialog$Builder;->show()Landroidx/appcompat/app/AlertDialog;
+
+    const/4 v0, 0x1
+    return v0
+
+    :cond_lens_diagnostics_not_selected
     .line 5
     iget-object v0, p0, Lcom/sec/android/app/camera/setting/PreferenceSettingFragment;->mActivity:Lcom/sec/android/app/camera/setting/CameraSettingActivity;
 
@@ -10017,10 +10045,27 @@
 .end method
 
 .method public onViewCreated(Landroid/view/View;Landroid/os/Bundle;)V
-    .locals 0
+    .locals 3
 
     .line 1
     invoke-super {p0, p1, p2}, Landroidx/preference/PreferenceFragmentCompat;->onViewCreated(Landroid/view/View;Landroid/os/Bundle;)V
+
+    const-string v0, "open_lens_diagnostics"
+    invoke-virtual {p0, v0}, Landroidx/preference/PreferenceFragmentCompat;->findPreference(Ljava/lang/CharSequence;)Landroidx/preference/Preference;
+    move-result-object v0
+    if-eqz v0, :lens_summary_done
+
+    invoke-static {}, Lcom/sec/android/app/camera/engine/core/CameraLensDiscovery;->getDetectedLensCount()I
+    move-result v1
+    invoke-static {v1}, Ljava/lang/Integer;->toString(I)Ljava/lang/String;
+    move-result-object v1
+    const-string v2, "Total detected lenses: "
+    invoke-virtual {v2, v1}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v1
+    invoke-virtual {v0, v1}, Landroidx/preference/Preference;->setSummary(Ljava/lang/CharSequence;)V
+
+    :lens_summary_done
+
 
     .line 2
     .line 3
