@@ -2052,6 +2052,247 @@
     return-object p0
 .end method
 
+.method private static isStandardVideoResolutionSupported(Lcom/samsung/android/camera/core2/CamCapability;Lcom/sec/android/app/camera/interfaces/Resolution;)Z
+    .locals 8
+
+    iget-object v0, p0, Lcom/samsung/android/camera/core2/CamCapability;->d:Lcom/samsung/android/camera/core2/CamCapability$CameraCharacteristicsSupplier;
+    if-eqz v0, :standard_video_unsupported
+    invoke-interface {v0}, Lcom/samsung/android/camera/core2/CamCapability$CameraCharacteristicsSupplier;->a()Landroid/hardware/camera2/CameraCharacteristics;
+    move-result-object v0
+    if-eqz v0, :standard_video_unsupported
+
+    sget-object v1, Landroid/hardware/camera2/CameraCharacteristics;->SCALER_STREAM_CONFIGURATION_MAP:Landroid/hardware/camera2/CameraCharacteristics$Key;
+    invoke-virtual {v0, v1}, Landroid/hardware/camera2/CameraCharacteristics;->get(Landroid/hardware/camera2/CameraCharacteristics$Key;)Ljava/lang/Object;
+    move-result-object v0
+    check-cast v0, Landroid/hardware/camera2/params/StreamConfigurationMap;
+    if-eqz v0, :standard_video_unsupported
+
+    const-class v1, Landroid/media/MediaRecorder;
+    invoke-virtual {v0, v1}, Landroid/hardware/camera2/params/StreamConfigurationMap;->getOutputSizes(Ljava/lang/Class;)[Landroid/util/Size;
+    move-result-object v2
+    if-eqz v2, :standard_video_unsupported
+
+    invoke-static {p1}, Lcom/sec/android/app/camera/util/CameraResolution;->getSize(Lcom/sec/android/app/camera/interfaces/Resolution;)Landroid/util/Size;
+    move-result-object v3
+    if-eqz v3, :standard_video_unsupported
+
+    array-length v4, v2
+    const/4 v5, 0x0
+    :standard_video_size_loop
+    if-ge v5, v4, :standard_video_unsupported
+    aget-object v6, v2, v5
+    if-eqz v6, :standard_video_size_next
+    invoke-virtual {v6, v3}, Landroid/util/Size;->equals(Ljava/lang/Object;)Z
+    move-result v7
+    if-eqz v7, :standard_video_size_next
+
+    invoke-virtual {p1}, Lcom/sec/android/app/camera/interfaces/Resolution;->getMaxFps()I
+    move-result v7
+    const/16 v5, 0x1e
+    if-gt v7, v5, :standard_video_check_min_duration
+
+    const/4 v0, 0x1
+    return v0
+
+    :standard_video_check_min_duration
+    invoke-virtual {v0, v1, v6}, Landroid/hardware/camera2/params/StreamConfigurationMap;->getOutputMinFrameDuration(Ljava/lang/Class;Landroid/util/Size;)J
+    move-result-wide v4
+    const-wide/16 v6, 0x0
+    cmp-long v6, v4, v6
+    if-lez v6, :standard_video_unsupported
+
+    const-wide v4, 0x3b9aca00
+    invoke-virtual {p1}, Lcom/sec/android/app/camera/interfaces/Resolution;->getMaxFps()I
+    move-result v6
+    int-to-long v6, v6
+    div-long/2addr v4, v6
+    invoke-virtual {v0, v1, v3}, Landroid/hardware/camera2/params/StreamConfigurationMap;->getOutputMinFrameDuration(Ljava/lang/Class;Landroid/util/Size;)J
+    move-result-wide v6
+    cmp-long v4, v6, v4
+    if-gtz v4, :standard_video_unsupported
+
+    const/4 v0, 0x1
+    return v0
+
+    :standard_video_size_next
+    add-int/lit8 v5, v5, 0x1
+    goto :standard_video_size_loop
+
+    :standard_video_unsupported
+    const/4 v0, 0x0
+    return v0
+.end method
+.method public logPhotoJpegSelection(Landroid/util/Size;Landroid/util/Size;Ljava/lang/String;)V
+    .locals 5
+
+    iget-object v0, p0, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;->mCamCapability:Lcom/samsung/android/camera/core2/CamCapability;
+    iget-object v1, v0, Lcom/samsung/android/camera/core2/CamCapability;->c:Ljava/lang/String;
+
+    invoke-virtual {p0}, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;->getAvailableJpegPictureSizesForPhoto()Ljava/util/List;
+    move-result-object v2
+
+    new-instance v3, Ljava/lang/StringBuilder;
+    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v4, "rear_photo_jpeg cameraId="
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string v4, " allJpegSizes="
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v3, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+    const-string v4, " requested="
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v3, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+    const-string v4, " chosen="
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v3, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+    const-string v4, " clamp="
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v3, p3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v3
+    invoke-static {v3}, Lcom/sec/android/app/camera/logging/CrashDiagnostics;->recordEvent(Ljava/lang/String;)V
+    return-void
+.end method
+.method public isPhotoJpegSizeAvailable(Landroid/util/Size;)Z
+    .locals 6
+
+    if-eqz p1, :photo_jpeg_bucket_unsupported
+
+    invoke-virtual {p0, p1}, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;->getLargestPhotoJpegPictureSize(Landroid/util/Size;)Landroid/util/Size;
+    move-result-object v0
+    if-eqz v0, :photo_jpeg_bucket_unsupported
+
+    invoke-virtual {p1}, Landroid/util/Size;->getWidth()I
+    move-result v1
+    invoke-virtual {p1}, Landroid/util/Size;->getHeight()I
+    move-result v2
+    mul-int v3, v1, v2
+
+    invoke-virtual {v0}, Landroid/util/Size;->getWidth()I
+    move-result v4
+    invoke-virtual {v0}, Landroid/util/Size;->getHeight()I
+    move-result v5
+    mul-int v4, v4, v5
+
+    div-int/lit8 v5, v3, 0xa
+    mul-int/lit8 v5, v5, 0xb
+    div-int/lit8 v3, v3, 0xa
+    mul-int/lit8 v3, v3, 0x9
+
+    if-lt v4, v3, :photo_jpeg_bucket_unsupported
+    if-le v4, v5, :photo_jpeg_bucket_supported
+
+    :photo_jpeg_bucket_unsupported
+    const/4 v0, 0x0
+    return v0
+
+    :photo_jpeg_bucket_supported
+    const/4 v0, 0x1
+    return v0
+.end method
+.method public getLargestPhotoJpegPictureSize(Landroid/util/Size;)Landroid/util/Size;
+    .locals 16
+
+    if-eqz p1, :photo_jpeg_no_size
+
+    invoke-virtual {p0}, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;->getAvailableJpegPictureSizesForPhoto()Ljava/util/List;
+    move-result-object v0
+    if-eqz v0, :photo_jpeg_no_size
+
+    invoke-interface {v0}, Ljava/util/List;->size()I
+    move-result v1
+    if-lez v1, :photo_jpeg_no_size
+
+    invoke-virtual {p1}, Landroid/util/Size;->getWidth()I
+    move-result v2
+    invoke-virtual {p1}, Landroid/util/Size;->getHeight()I
+    move-result v3
+    mul-int v4, v2, v3
+
+    div-int/lit8 v5, v4, 0xa
+    mul-int/lit8 v5, v5, 0x9
+    div-int/lit8 v6, v4, 0xa
+    mul-int/lit8 v6, v6, 0xb
+
+    const/4 v7, 0x0
+    const/4 v8, 0x0
+    const/4 v9, 0x0
+    const/4 v10, 0x0
+    const/4 v11, 0x0
+
+    :photo_jpeg_size_loop
+    if-ge v7, v1, :photo_jpeg_size_done
+    invoke-interface {v0, v7}, Ljava/util/List;->get(I)Ljava/lang/Object;
+    move-result-object v12
+    check-cast v12, Landroid/util/Size;
+    if-eqz v12, :photo_jpeg_size_next
+
+    invoke-virtual {v12}, Landroid/util/Size;->getWidth()I
+    move-result v13
+    invoke-virtual {v12}, Landroid/util/Size;->getHeight()I
+    move-result v14
+
+    mul-int v15, v13, v3
+    mul-int v4, v14, v2
+    if-ne v15, v4, :photo_jpeg_size_next
+
+    mul-int v4, v13, v14
+    if-eqz v10, :photo_jpeg_set_fallback
+    if-le v4, v11, :photo_jpeg_check_bucket
+
+    :photo_jpeg_set_fallback
+    move-object v10, v12
+    move v11, v4
+
+    :photo_jpeg_check_bucket
+    if-ge v4, v5, :photo_jpeg_check_bucket_max
+    goto :photo_jpeg_size_next
+
+    :photo_jpeg_check_bucket_max
+    if-le v4, v6, :photo_jpeg_check_bucket_best
+    goto :photo_jpeg_size_next
+
+    :photo_jpeg_check_bucket_best
+    if-eqz v8, :photo_jpeg_set_bucket_best
+    if-le v4, v9, :photo_jpeg_size_next
+
+    :photo_jpeg_set_bucket_best
+    move-object v8, v12
+    move v9, v4
+
+    :photo_jpeg_size_next
+    add-int/lit8 v7, v7, 0x1
+    goto :photo_jpeg_size_loop
+
+    :photo_jpeg_size_done
+    if-eqz v8, :photo_jpeg_return_fallback
+    return-object v8
+
+    :photo_jpeg_return_fallback
+    return-object v10
+
+    :photo_jpeg_no_size
+    const/4 v0, 0x0
+    return-object v0
+.end method
+.method public getAvailableJpegPictureSizesForPhoto()Ljava/util/List;
+    .locals 2
+
+    iget-object v0, p0, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;->mCamCapability:Lcom/samsung/android/camera/core2/CamCapability;
+    invoke-static {v0}, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;->getStandardJpegPictureSizes(Lcom/samsung/android/camera/core2/CamCapability;)Ljava/util/List;
+    move-result-object v1
+    if-eqz v1, :photo_jpeg_legacy_fallback
+    invoke-interface {v1}, Ljava/util/List;->isEmpty()Z
+    move-result v0
+    if-nez v0, :photo_jpeg_legacy_fallback
+    return-object v1
+
+    :photo_jpeg_legacy_fallback
+    const/4 v0, 0x0
+    invoke-virtual {p0, v0}, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;->getAvailableJpegPictureSizes(Z)Ljava/util/List;
+    move-result-object v0
+    return-object v0
+.end method
 .method public getAvailableDualBokehFpsRange()Landroid/util/Range;
     .locals 2
     .annotation system Ldalvik/annotation/Signature;
@@ -2805,7 +3046,7 @@
 .end method
 
 .method private static getStandardJpegPictureSizes(Lcom/samsung/android/camera/core2/CamCapability;)Ljava/util/List;
-    .locals 2
+    .locals 6
 
     iget-object v0, p0, Lcom/samsung/android/camera/core2/CamCapability;->d:Lcom/samsung/android/camera/core2/CamCapability$CameraCharacteristicsSupplier;
     if-eqz v0, :empty_standard_jpeg_sizes
@@ -2820,14 +3061,48 @@
     check-cast v0, Landroid/hardware/camera2/params/StreamConfigurationMap;
     if-eqz v0, :empty_standard_jpeg_sizes
 
+    new-instance v3, Ljava/util/ArrayList;
+    invoke-direct {v3}, Ljava/util/ArrayList;-><init>()V
+
     const/16 v1, 0x100
     invoke-virtual {v0, v1}, Landroid/hardware/camera2/params/StreamConfigurationMap;->getOutputSizes(I)[Landroid/util/Size;
-    move-result-object v0
-    if-eqz v0, :empty_standard_jpeg_sizes
+    move-result-object v2
+    if-eqz v2, :high_resolution_jpeg_sizes
 
-    invoke-static {v0}, Ljava/util/Arrays;->asList([Ljava/lang/Object;)Ljava/util/List;
-    move-result-object v0
-    return-object v0
+    const/4 v1, 0x0
+    :standard_jpeg_size_loop
+    array-length v5, v2
+    if-ge v1, v5, :high_resolution_jpeg_sizes
+    aget-object v4, v2, v1
+    invoke-virtual {v3, v4}, Ljava/util/ArrayList;->contains(Ljava/lang/Object;)Z
+    move-result v5
+    if-nez v5, :standard_jpeg_size_next
+    invoke-virtual {v3, v4}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    :standard_jpeg_size_next
+    add-int/lit8 v1, v1, 0x1
+    goto :standard_jpeg_size_loop
+
+    :high_resolution_jpeg_sizes
+    const/16 v1, 0x100
+    invoke-virtual {v0, v1}, Landroid/hardware/camera2/params/StreamConfigurationMap;->getHighResolutionOutputSizes(I)[Landroid/util/Size;
+    move-result-object v2
+    if-eqz v2, :standard_jpeg_sizes_done
+
+    const/4 v1, 0x0
+    :high_resolution_jpeg_size_loop
+    array-length v5, v2
+    if-ge v1, v5, :standard_jpeg_sizes_done
+    aget-object v4, v2, v1
+    invoke-virtual {v3, v4}, Ljava/util/ArrayList;->contains(Ljava/lang/Object;)Z
+    move-result v5
+    if-nez v5, :high_resolution_jpeg_size_next
+    invoke-virtual {v3, v4}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    :high_resolution_jpeg_size_next
+    add-int/lit8 v1, v1, 0x1
+    goto :high_resolution_jpeg_size_loop
+
+    :standard_jpeg_sizes_done
+    return-object v3
 
     :empty_standard_jpeg_sizes
     sget-object v0, Ljava/util/Collections;->EMPTY_LIST:Ljava/util/List;
@@ -7992,156 +8267,57 @@
 .end method
 
 .method public isVideoResolutionSupported(Lcom/sec/android/app/camera/interfaces/Resolution;)Z
-    .locals 3
+    .locals 4
 
-    .line 1
-    iget-object p0, p0, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;->mCamCapability:Lcom/samsung/android/camera/core2/CamCapability;
-
-    .line 2
-    .line 3
-    invoke-virtual {p0}, Lcom/samsung/android/camera/core2/CamCapability;->P()Ljava/util/List;
-
-    .line 4
-    .line 5
-    .line 6
+    iget-object v3, p0, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;->mCamCapability:Lcom/samsung/android/camera/core2/CamCapability;
+    invoke-virtual {v3}, Lcom/samsung/android/camera/core2/CamCapability;->P()Ljava/util/List;
     move-result-object p0
 
-    .line 7
     invoke-interface {p0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
-
-    .line 8
-    .line 9
-    .line 10
     move-result-object p0
 
-    .line 11
     :cond_0
     invoke-interface {p0}, Ljava/util/Iterator;->hasNext()Z
-
-    .line 12
-    .line 13
-    .line 14
     move-result v0
-
-    .line 15
     if-eqz v0, :cond_1
 
-    .line 16
-    .line 17
     invoke-interface {p0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
-
-    .line 18
-    .line 19
-    .line 20
     move-result-object v0
-
-    .line 21
     check-cast v0, Lcom/samsung/android/camera/core2/container/VideoStreamConfig;
 
-    .line 22
-    .line 23
     iget-object v1, v0, Lcom/samsung/android/camera/core2/container/VideoStreamConfig;->a:Landroid/util/Size;
-
-    .line 24
-    .line 25
     iget-object v0, v0, Lcom/samsung/android/camera/core2/container/VideoStreamConfig;->b:Landroid/util/Range;
 
-    .line 26
-    .line 27
     invoke-static {p1}, Lcom/sec/android/app/camera/util/CameraResolution;->getSize(Lcom/sec/android/app/camera/interfaces/Resolution;)Landroid/util/Size;
-
-    .line 28
-    .line 29
-    .line 30
     move-result-object v2
-
-    .line 31
     invoke-virtual {v1, v2}, Landroid/util/Size;->equals(Ljava/lang/Object;)Z
-
-    .line 32
-    .line 33
-    .line 34
     move-result v1
-
-    .line 35
     if-eqz v1, :cond_0
 
-    .line 36
-    .line 37
     invoke-virtual {v0}, Landroid/util/Range;->getUpper()Ljava/lang/Comparable;
-
-    .line 38
-    .line 39
-    .line 40
     move-result-object v1
-
-    .line 41
     check-cast v1, Ljava/lang/Integer;
-
-    .line 42
-    .line 43
     invoke-virtual {v1}, Ljava/lang/Integer;->intValue()I
-
-    .line 44
-    .line 45
-    .line 46
     move-result v1
-
-    .line 47
     invoke-virtual {p1}, Lcom/sec/android/app/camera/interfaces/Resolution;->getMaxFps()I
-
-    .line 48
-    .line 49
-    .line 50
     move-result v2
-
-    .line 51
     if-ne v1, v2, :cond_0
 
-    .line 52
-    .line 53
     invoke-virtual {v0}, Landroid/util/Range;->getLower()Ljava/lang/Comparable;
-
-    .line 54
-    .line 55
-    .line 56
     move-result-object v0
-
-    .line 57
     check-cast v0, Ljava/lang/Integer;
-
-    .line 58
-    .line 59
     invoke-virtual {v0}, Ljava/lang/Integer;->intValue()I
-
-    .line 60
-    .line 61
-    .line 62
     move-result v0
-
-    .line 63
     invoke-virtual {p1}, Lcom/sec/android/app/camera/interfaces/Resolution;->getMinFps()I
-
-    .line 64
-    .line 65
-    .line 66
     move-result v1
-
-    .line 67
     if-ne v0, v1, :cond_0
 
-    .line 68
-    .line 69
     const/4 p0, 0x1
-
-    .line 70
     return p0
 
-    .line 71
     :cond_1
-    const/4 p0, 0x0
-
-    .line 72
+    invoke-static {v3, p1}, Lcom/sec/android/app/camera/engine/core/CapabilityImpl;->isStandardVideoResolutionSupported(Lcom/samsung/android/camera/core2/CamCapability;Lcom/sec/android/app/camera/interfaces/Resolution;)Z
+    move-result p0
     return p0
 .end method
 
