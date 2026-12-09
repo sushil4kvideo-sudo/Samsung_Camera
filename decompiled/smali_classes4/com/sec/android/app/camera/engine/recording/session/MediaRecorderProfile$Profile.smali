@@ -205,10 +205,44 @@
     iput-object p2, p0, Lcom/sec/android/app/camera/engine/recording/session/MediaRecorderProfile$Profile;->mVideoOption:Lcom/sec/android/app/camera/engine/recording/session/MediaRecorderProfile$Profile$VideoOption;
 
     .line 25
+    move-object v0, p1
+
     invoke-static {p1, p2}, Lcom/sec/android/app/camera/engine/recording/session/VideoBitrate;->getBitrate(Lcom/sec/android/app/camera/interfaces/Resolution;Lcom/sec/android/app/camera/engine/recording/session/MediaRecorderProfile$Profile$VideoOption;)J
 
     move-result-wide p1
 
+    # Unknown resolution IDs are not present in Samsung's bitrate table.
+    # Derive a conservative bitrate from pixel count instead of failing profile creation.
+    const-wide/16 v1, 0x0
+    cmp-long v3, p1, v1
+    if-nez v3, :profile_fallback_bitrate_ready
+
+    invoke-virtual {v0}, Lcom/sec/android/app/camera/interfaces/Resolution;->getWidth()I
+    move-result v1
+    invoke-virtual {v0}, Lcom/sec/android/app/camera/interfaces/Resolution;->getHeight()I
+    move-result v2
+    mul-int v1, v1, v2
+    int-to-long v1, v1
+    const-wide/32 v3, 0x112a880
+    mul-long/2addr v1, v3
+    const-wide/32 v3, 0x1fa400
+    div-long/2addr v1, v3
+
+    const-wide/32 v3, 0x1e8480
+    cmp-long v5, v1, v3
+    if-gez v5, :profile_fallback_min_ready
+    move-wide v1, v3
+
+    :profile_fallback_min_ready
+    const-wide/32 v3, 0x5f5e100
+    cmp-long v5, v1, v3
+    if-lez v5, :profile_fallback_max_ready
+    move-wide v1, v3
+
+    :profile_fallback_max_ready
+    move-wide p1, v1
+
+    :profile_fallback_bitrate_ready
     iput-wide p1, p0, Lcom/sec/android/app/camera/engine/recording/session/MediaRecorderProfile$Profile;->mVideoEncodingBitrate:J
 
     .line 26
